@@ -1,1 +1,1 @@
-{"name":"CalcLab","short_name":"CalcLab","start_url":"./index.html","display":"standalone","background_color":"#101827","theme_color":"#101827","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{"name":"CalcLab","short_name":"CalcLab","start_url":"./","scope":"./","display":"standalone","background_color":"#20262d","theme_color":"#20262d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
