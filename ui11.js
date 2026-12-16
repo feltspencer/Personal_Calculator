@@ -18,9 +18,9 @@
       const clear=document.createElement('button');clear.textContent='CLEAR ALL HISTORY';clear.onclick=()=>{history=[];persist();openUtility('history')};list.append(clear);c.append(list)
     }else{
       c.replaceChildren(settingsPanel);
-      const note=document.createElement('p');note.style.fontSize='12px';note.textContent='Results use algebraic entry. AUTO / SCI / ENG / FIX affect display only. Settings and history are stored on this device.';c.append(note);
-      const cm=document.createElement('p');cm.style.fontSize='12px';cm.textContent=window.CalcLabOfflineMath?'LIMITED OFFLINE ENGINE: basic arithmetic, functions and graphing. For symbolic operations and matrices, open CalcLab while online.':'FULL MATH ENGINE: advanced operations available while the math library is loaded.';c.append(cm);
-      const update=document.createElement('button');update.textContent='CHECK FOR APP UPDATE';update.onclick=async()=>{if(!('serviceWorker'in navigator)){note.textContent='Updates require a supported secure web connection.';return}const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();note.textContent='Update check complete. If a new version is available, use the update banner.'}else note.textContent='Service worker is not installed yet.'};c.append(update)
+      const note=document.createElement('p');note.style.fontSize='12px';note.textContent='Results use algebraic entry. AUTO / SCI / ENG / FIX affect display only. Settings and history are stored on this device.';note.hidden=true;c.append(note);
+      const cm=document.createElement('p');cm.style.fontSize='12px';cm.textContent=window.CalcLabOfflineMath?'LIMITED OFFLINE ENGINE: basic arithmetic, functions and graphing. For symbolic operations and matrices, open CalcLab while online.':'FULL MATH ENGINE: advanced operations available while the math library is loaded.';cm.hidden=true;c.append(cm);
+      const update=document.createElement('button');update.textContent='CHECK FOR APP UPDATE';update.onclick=async()=>{note.hidden=false;if(!('serviceWorker'in navigator)){note.textContent='Updates require a supported secure web connection.';return}const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();note.textContent='Update check complete. If a new version is available, use the update banner.'}else note.textContent='Service worker is not installed yet.'};c.append(update)
     }
     o.hidden=false;el('closeUtility').focus()
   }

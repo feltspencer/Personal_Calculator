@@ -1,6 +1,6 @@
 /* App shell is available offline. Remote Math.js is optional and is not pre-cached. */
-const CACHE='calclab-v11-20261216';
-const ASSETS=['./','./index.html','./ui11.css','./ui11.js','./offline-core.js','./editor.js','./core.js','./enhancements.js','./graph.js','./advanced.js','./icon.svg','./manifest.webmanifest'];
+const CACHE='calclab-v12-20261216';
+const ASSETS=['./','./index.html','./ui11.css','./ui11.js','./foundation.js','./foundation-bridge.js','./offline-core.js','./editor.js','./core.js','./enhancements.js','./graph.js','./advanced.js','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(names=>Promise.all(names.filter(n=>n.startsWith('calclab-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
