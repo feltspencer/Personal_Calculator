@@ -2,9 +2,10 @@
 (()=>{
 const $=id=>document.getElementById(id),output=(id,fn)=>{try{$(id).textContent=fn()}catch(e){$(id).textContent='ERROR: '+e.message}};
 let cursor=expr.length,polar=false;
-const oldInsert=insert;insert=function(s){expr=expr.slice(0,cursor)+s+expr.slice(cursor);cursor+=s.length;display()};
-const oldAction=action;action=function(a){if(a==='DEL'){if(cursor){expr=expr.slice(0,cursor-1)+expr.slice(cursor);cursor--}display();return}if(a==='CLEAR')cursor=0;const before=expr;oldAction(a);if(a==='±')cursor=expr.length;else if(expr!==before&&a!=='CLEAR')cursor=expr.length};
+const oldInsert=insert;insert=function(s){const next=CalcLabEditor.apply({text:expr,cursor},s);expr=next.text;cursor=next.cursor;display()};
+const oldAction=action;action=function(a){if(a==='DEL'){const next=CalcLabEditor.apply({text:expr,cursor},'DEL');expr=next.text;cursor=next.cursor;display();return}if(a==='CLEAR')cursor=0;const before=expr;oldAction(a);if(a==='±')cursor=expr.length;else if(expr!==before&&a!=='CLEAR')cursor=expr.length};
 const oldDisplay=display;display=function(msg){oldDisplay(msg);cursor=Math.min(cursor,expr.length);const field=$('expression'),text=expr||'0',mark=document.createElement('span');mark.className='cursor-caret';mark.setAttribute('aria-label','Cursor');field.replaceChildren(document.createTextNode(text.slice(0,cursor)),mark,document.createTextNode(text.slice(cursor)))};
+window.CalcLabEditCursor={toEnd:()=>{cursor=expr.length;display()}};
 $('cursorLeft').onclick=()=>{cursor=Math.max(0,cursor-1);display()};$('cursorRight').onclick=()=>{cursor=Math.min(expr.length,cursor+1);display()};
 $('contrastToggle').onclick=()=>{document.body.classList.toggle('high-contrast');localStorage.setItem('calclab-high-contrast',document.body.classList.contains('high-contrast')?'1':'0')};if(localStorage.getItem('calclab-high-contrast')==='1')document.body.classList.add('high-contrast');
 $('complexMode').onclick=()=>{polar=!polar;$('complexMode').textContent='COMPLEX: '+(polar?'POLAR':'RECT');display()};
@@ -16,7 +17,7 @@ function namedScope(x,stack=[]){const s={x,Ans:ans,M:memory};names.forEach((name
 $('evalSaved').onclick=()=>output('evalResult',()=>{const i=Number($('evalFunction').value),x=Number($('evalX').value);return `${names[i]}(${x}) = ${format(evaluateSaved(i,x))}`});
 const originalCompute=compute;compute=function(s){if(/\b[fgh]\s*\(/.test(s)){needMath();return math.evaluate(s.replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/'),namedScope(0))}return originalCompute(s)};
 const originalCompile=GraphUI.compile;GraphUI.compile=function(){originalCompile.call(this);this.series=this.series.map(s=>/\b[fgh]\s*\(/.test(s.text)?{...s,fn:x=>{try{return Number(math.evaluate(s.text,namedScope(x)))}catch{return NaN}}}:s)};
-for(const key of ['f(','g(','h(']){const b=document.createElement('button');b.type='button';b.textContent=key;b.setAttribute('aria-label','Insert '+key);b.onclick=()=>editFunction(key);$('fnKeypad').append(b)}
+for(const key of ['f(','g(','h(', ',', 'Ans']){const b=document.createElement('button');b.type='button';b.textContent=key;b.setAttribute('aria-label','Insert '+key);b.onclick=()=>editFunction(key);$('fnKeypad').append(b)}
 const move=dir=>{const step=Number($('traceStep').value);if(!(step>0)){ $('graphInfo').textContent='Trace step must be positive';return}if(!GraphUI.trace){GraphUI.trace=true;GraphUI.traceX=0}GraphUI.traceX=Math.max(GraphUI.bounds.xmin,Math.min(GraphUI.bounds.xmax,GraphUI.traceX+dir*step));GraphUI.draw()};$('graphLeft').onclick=()=>move(-1);$('graphRight').onclick=()=>move(1);
 const toTable=()=>{if(!GraphUI.trace){$('graphInfo').textContent='Activate TRACE first';return}$('tableStart').value=Number(GraphUI.traceX.toPrecision(12));tableOffset=0;openPage('table');generateTable()};$('traceToTable').onclick=toTable;$('tableFromTrace').onclick=toTable;
 $('tableFit').onclick=()=>{$('tableOutput').style.fontSize='clamp(10px,2.6vw,15px)';generateTable()};

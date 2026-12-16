@@ -1,0 +1,3 @@
+PASS viewport 390x844: calculator, custom function editor, table, graph, settings; geometry={'windowH': 844, 'appH': 844, 'deckH': 523, 'buttonCount': 40, 'scrollWidth': 390, 'screenWidth': 390}
+PASS viewport 375x667: calculator, custom function editor, table, graph, settings; geometry={'windowH': 667, 'appH': 667, 'deckH': 417.9375, 'buttonCount': 40, 'scrollWidth': 375, 'screenWidth': 375}
+PASS viewport 430x932: calculator, custom function editor, table, graph, settings; geometry={'windowH': 932, 'appH': 932, 'deckH': 611, 'buttonCount': 40, 'scrollWidth': 430, 'screenWidth': 430}
