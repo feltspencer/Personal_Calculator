@@ -1,17 +1,16 @@
 {
-  "release": "1.15",
-  "baseline": "1.13",
+  "release": "1.17",
+  "baseline": "1.15",
   "name": "The Cow-culator",
   "changed_or_added_files": [
     "README.md",
     "RELEASE-MANIFEST.json",
     "TEST-REPORT.md",
-    "apple-touch-icon.png",
     "design-system.css",
     "design-system.js",
-    "graph-interactions.js",
+    "engine-integration.js",
+    "engine.js",
     "index.html",
-    "interaction.js",
     "repair.html",
     "sw.js"
   ],

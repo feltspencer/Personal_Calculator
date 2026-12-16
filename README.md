@@ -1,2 +1,2 @@
-# The Cow-culator 1.15
-Direct patch from 1.13. Replace matching files; no deletions. Main calculator templates and Cartesian analysis list. Re-add home screen shortcut in Safari to refresh icon. Graph results are numerical estimates within visible bounds, not exhaustive.
+# The Cow-culator v1.17
+Direct patch from v1.15. Replace matching files in GitHub. No deletions or renames. Engineering now includes linear systems, quadratic roots and engineering notation. Existing units, calculus and graph tools retained.

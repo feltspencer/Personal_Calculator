@@ -122,3 +122,6 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 @media(prefers-reduced-motion:reduce){button{transition:none!important}button:active{transform:none!important}}
 
 .math-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0}.math-tools button{min-width:0;min-height:34px;padding:3px;font-size:clamp(10px,3vw,15px);text-align:center;white-space:nowrap}#graphAnalysis{display:grid;gap:6px;margin:8px 0}#graphAnalysisResults{display:grid;gap:4px;max-height:220px;overflow:auto}#graphAnalysisResults button{text-align:left;white-space:normal;padding:8px;font-size:13px}
+
+#linearSystem{width:100%;box-sizing:border-box;min-height:90px;font:inherit;resize:vertical;}
+#engineering .enhance-output{overflow-wrap:anywhere;white-space:pre-wrap;}

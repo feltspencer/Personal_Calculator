@@ -147,5 +147,24 @@ function unitCalculation(source){source=String(source).trim();if(source.length>1
  const labels=['m','kg','s','A','K'];const u=labels.map((n,j)=>dims[j]===0?'':n+(dims[j]===1?'':'^'+dims[j])).filter(Boolean).join(' · ')||'1';return {value:v,unit:u,dims,engine:'offline-unit',approximate:true}}
  const q=parseQuantity(source);return {value:q.value,unit:q.unit,dims:q.dims,engine:'offline-unit',approximate:true}
 }
-return {MathError,integrate,odeRK45,rational,parseUnit,unitCalculation,constants:{c:{value:299792458,unit:'m/s',exact:true},g0:{value:9.80665,unit:'m/s^2',exact:true},h:{value:6.62607015e-34,unit:'J*s',exact:true},e:{value:1.602176634e-19,unit:'C',exact:true},kB:{value:1.380649e-23,unit:'J/K',exact:true}}};
+// Engineering solvers: scaled partial pivoting and stable quadratic formula.
+function solveLinear(A,b){
+ const n=A.length;if(n<2||n>8||b.length!==n||A.some(r=>r.length!==n)||[...A.flat(),...b].some(v=>!Number.isFinite(v)))throw new MathError('INPUT','Enter a square 2–8 equation system with finite coefficients.');
+ const m=A.map((r,i)=>[...r,b[i]]),scale=A.map(r=>Math.max(...r.map(Math.abs)));
+ for(let k=0;k<n;k++){
+  let p=k;for(let i=k+1;i<n;i++)if(Math.abs(m[i][k])/(scale[i]||1)>Math.abs(m[p][k])/(scale[p]||1))p=i;
+  if(!scale[p]||Math.abs(m[p][k])/scale[p]<1e-13)throw new MathError('SINGULAR','No reliable unique solution; system is singular or nearly singular.');
+  [m[k],m[p]]=[m[p],m[k]];[scale[k],scale[p]]=[scale[p],scale[k]];
+  for(let i=k+1;i<n;i++){const f=m[i][k]/m[k][k];m[i][k]=0;for(let j=k+1;j<=n;j++)m[i][j]-=f*m[k][j];}
+ }
+ const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let v=m[i][n];for(let j=i+1;j<n;j++)v-=m[i][j]*x[j];x[i]=finite(v/m[i][i],'Solution');}
+ const residual=finite(Math.max(...A.map((r,i)=>Math.abs(r.reduce((v,a,j)=>v+a*x[j],0)-b[i]))),'Residual');return {x,residual};
+}
+function quadratic(a,b,c){[a,b,c].forEach(v=>finite(v,'Coefficient'));if(a===0){if(b===0)throw new MathError('INPUT',c===0?'Infinitely many solutions.':'No solution.');return {real:[finite(-c/b,'Root')]};}
+ const scale=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));a/=scale;b/=scale;c/=scale;if(a===0)throw new MathError('RANGE','Coefficient range too large.');const d=b*b-4*a*c;
+ if(d<0)return {complex:[finite(-b/(2*a),'Real part'),finite(Math.sqrt(-d)/(2*Math.abs(a)),'Imaginary part')]};
+ if(d===0)return {real:[finite(-b/(2*a),'Root')]};const q=-0.5*(b+(b<0?-1:1)*Math.sqrt(d));return {real:[finite(q/a,'Root'),finite(c/q,'Root')].sort((x,y)=>x-y)};
+}
+function engineeringNotation(x,digits=6){finite(x,'Value');if(!Number.isInteger(digits)||digits<1||digits>15)throw new MathError('INPUT','Use 1–15 significant digits.');if(x===0)return {mantissa:0,exponent:0};let e=Math.floor(Math.log10(Math.abs(x))/3)*3; e=Math.max(-321,Math.min(306,e));let m=Number((x/10**e).toPrecision(digits));if(Math.abs(m)>=1000){m/=1000;e+=3;}return {mantissa:m,exponent:e};}
+return {MathError,solveLinear,quadratic,engineeringNotation,integrate,odeRK45,rational,parseUnit,unitCalculation,constants:{c:{value:299792458,unit:'m/s',exact:true},g0:{value:9.80665,unit:'m/s^2',exact:true},h:{value:6.62607015e-34,unit:'J*s',exact:true},e:{value:1.602176634e-19,unit:'C',exact:true},kB:{value:1.380649e-23,unit:'J/K',exact:true}}};
 });

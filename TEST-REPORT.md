@@ -1,2 +1,2 @@
-# 1.15 verification
-JavaScript syntax and archive integrity checked. Browser and iPhone runtime not verified. Existing numerical POI algorithm reused; no guarantee of all roots or intersections. Main editor supports fraction/root/power slots; calculus templates not implemented.
+# v1.17 verification
+JavaScript and inline syntax passed; local HTML assets exist; no duplicate HTML IDs. Eleven numerical assertions passed, including pivoting, singular rejection, real/complex roots, cancellation, notation rounding and integration. Quadratic comparisons use floating-point tolerance. Browser and iPhone runtime regression not performed.

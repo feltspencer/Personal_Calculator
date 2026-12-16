@@ -114,3 +114,11 @@ $('offlineCheck').onclick=async ()=>{
 };
 const version=$('foundationEngineStatus');if(version)version.textContent=(window.CalcLabOfflineMath?'BASIC ENGINE · offline fallback':'ADVANCED ENGINE · Math.js');
 })();
+
+;(()=>{'use strict';const $=id=>document.getElementById(id),C=window.CalcLab15;
+const read=s=>{if(!s.trim()||!Number.isFinite(Number(s)))throw Error('Enter a finite number in every field.');return Number(s)};
+const show=(id,fn)=>{try{$(id).textContent=fn()}catch(e){$(id).textContent=e.message}};
+const fmt=x=>Number(x.toPrecision(12)).toString();
+$('linearSolve').onclick=()=>show('linearResult',()=>{const rows=$('linearSystem').value.trim().split(/\n|;/).map(r=>r.split(',').map(read));const r=C.solveLinear(rows.map(r=>r.slice(0,-1)),rows.map(r=>r.at(-1)));return r.x.map((v,i)=>`x${i+1} = ${fmt(v)}`).join(' · ')+` | Maximum residual: ${r.residual.toExponential(3)}`});
+$('quadSolve').onclick=()=>show('quadResult',()=>{const r=C.quadratic(...['quadA','quadB','quadC'].map(id=>read($(id).value)));return r.real?r.real.map((v,i)=>`x${i+1} = ${fmt(v)}`).join(' · '):`x = ${fmt(r.complex[0])} ± ${fmt(r.complex[1])}i`});
+$('notationRun').onclick=()=>show('notationResult',()=>{const r=C.engineeringNotation(read($('notationValue').value),read($('notationDigits').value));return `${r.mantissa} × 10^${r.exponent}`});})();
