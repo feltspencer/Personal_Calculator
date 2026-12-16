@@ -1,3 +1,1 @@
-# 1.10 verification
-
-Static syntax, asset revision and ZIP checks performed. Browser and iPhone runtime/visual tests not performed.
+v1.11: JavaScript syntax and isolated editor, MathML and gesture geometry tests. Browser and iPhone runtime not verified. Structured editing is partial; integral editing not implemented.

@@ -13,5 +13,5 @@
   if(typeof setPage==='function')window.openPage=function(id){const r=setPage(id);
     document.querySelectorAll('#drawer button[data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===id?'page':'false'));
     return r;};
-  window.CalcLabRelease=Object.freeze({version,base:'1.9',name:'The Cow-culator',interface:'physical-instrument'});
+  window.CalcLabRelease=Object.freeze({version,base:'1.10',name:'The Cow-culator',interface:'physical-instrument'});
 })();

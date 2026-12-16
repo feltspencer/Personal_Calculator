@@ -54,7 +54,7 @@ const layouts={
             ['exp','exp(','func'],['f(','f(','func'],['g(','g(','func'],['h(','h(','func'],['!','!','op'],
             ['a','a','var'],['b','b','var'],['t','t','var'],['y','y','var'],['|','|','op'],
             [',',',','op'],['(', '(','op'],[')',')','op'],['◀','◀','nav'],['▶','▶','nav']],
- symbols:[['x²','^2','op'],['x³','^3','op'],['√','sqrt(','func'],['³√','^(1/3)','func'],['1/x','1/(','func'],
+ symbols:[['a/b','FRAC','op'],['xʸ','POWER','op'],['√','ROOT','func'],['³√','^(1/3)','func'],['1/x','1/(','func'],
           ['π','pi','var'],['e','e','var'],['x','x','var'],['t','t','var'],['y','y','var'],
           ['a','a','var'],['b','b','var'],['abs','abs(','func'],['exp','exp(','func'],['^','^','op'],
           ['−','-','op'],['+','+','op'],['/','/','op'],['*','*','op'],['⌫','DEL','edit'],
@@ -119,6 +119,7 @@ function commit(){const error=lint(draft);if(error){$('cl17Notice').textContent=
  functionStore[slot].expr=draft;functionStore[slot].enabled=true;selectedFunction=slot;fnCursor=draft.length;
  saveFunctions();renderFunctionEditor();showLibrary();return true}
 function cancel(){showLibrary()}
+$('cl17Math').addEventListener('click',e=>{const n=e.target.closest('[data-start]');if(!n)return;const r=n.getBoundingClientRect();cursor=Number(e.clientX<r.left+r.width/2?n.dataset.start:n.dataset.end);render()});
 $('cl17Text').addEventListener('click',e=>{const target=e.target.closest('[data-position]');if(!target){cursor=draft.length}else{
  const pos=Number(target.dataset.position),rect=target.getBoundingClientRect();cursor=pos+(e.clientX>rect.left+rect.width/2?1:0);
  }render()});
