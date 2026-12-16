@@ -1,9 +1,9 @@
-/* CalcLab 1.5.1 recovery: versioned files prevent old/new script mixtures.
+/* The Cow-culator 1.9: versioned files prevent old/new script mixtures.
    The local application is cached; the Math.js CDN remains optional; SymPy/Pyodide
    requires connectivity for first use. All cache replacements preserve localStorage. */
 'use strict';
-const CACHE = 'calclab-v180';
-const REV = '?v=180'; // Unchanged 1.5.1 assets retain their hashes
+const CACHE = 'calclab-v190';
+const REV = '?v=180';
 const SCRIPT_FILES = [
   'offline-core.js','editor.js','graph.js','advanced.js','core.js',
   'enhancements.js','workspace.js','foundation.js','foundation-bridge.js',

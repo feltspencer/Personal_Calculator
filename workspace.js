@@ -12,14 +12,14 @@
       c.replaceChildren();const list=document.createElement('div');list.className='sheet-hist';
       if(!history.length){const p=document.createElement('p');p.textContent='No calculations yet.';list.append(p)}
       history.slice(0,40).forEach((line,i)=>{
-        const b=document.createElement('button');b.className='history-item';b.textContent=line;b.setAttribute('aria-label','Use calculation '+(i+1));
+        const b=document.createElement('button');b.className='history-item';const split=line.lastIndexOf(' = ');const expression=document.createElement('span'),result=document.createElement('strong');expression.className='history-expression';result.className='history-result';expression.textContent=split<0?line:line.slice(0,split);result.textContent=split<0?'':line.slice(split+3);b.append(expression,result);b.setAttribute('aria-label','Use calculation '+(i+1));
         b.onclick=()=>{const raw=line.split(' = ')[0];expr=raw.includes(' → ')?raw.split(' → ')[0]:raw;if(window.CalcLabEditCursor)window.CalcLabEditCursor.toEnd();else display();o.hidden=true;show('calculator')};list.append(b)
       });
-      const clear=document.createElement('button');clear.textContent='CLEAR ALL HISTORY';clear.onclick=()=>{history=[];persist();openUtility('history')};list.append(clear);c.append(list)
+      const clear=document.createElement('button');clear.textContent='CLEAR ALL HISTORY';clear.onclick=()=>{if(!confirm('Clear all calculation history?'))return;history=[];persist();openUtility('history')};list.append(clear);c.append(list)
     }else{
       c.replaceChildren(settingsPanel);
       const note=document.createElement('p');note.style.fontSize='12px';note.textContent='Results use algebraic entry. AUTO / SCI / ENG / FIX affect display only. Settings and history are stored on this device.';note.hidden=true;c.append(note);
-      const cm=document.createElement('p');cm.style.fontSize='12px';cm.textContent=window.CalcLabOfflineMath?'LIMITED OFFLINE ENGINE: basic arithmetic, functions and graphing. For symbolic operations and matrices, open CalcLab while online.':'FULL MATH ENGINE: advanced operations available while the math library is loaded.';cm.hidden=true;c.append(cm);
+      const cm=document.createElement('p');cm.style.fontSize='12px';cm.textContent=window.CalcLabOfflineMath?'LIMITED OFFLINE ENGINE: basic arithmetic, functions and graphing. For symbolic operations and matrices, open The Cow-culator while online.':'FULL MATH ENGINE: advanced operations available while the math library is loaded.';cm.hidden=true;c.append(cm);
       const update=document.createElement('button');update.textContent='CHECK FOR APP UPDATE';update.onclick=async()=>{note.hidden=false;if(!('serviceWorker'in navigator)){note.textContent='Updates require a supported secure web connection.';return}const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();note.textContent='Update check complete. If a new version is available, use the update banner.'}else note.textContent='Service worker is not installed yet.'};c.append(update)
     }
     o.hidden=false;el('closeUtility').focus()

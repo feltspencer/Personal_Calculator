@@ -1,7 +1,3 @@
-# CalcLab 1.8 migration checks
+# 1.9 validation
 
-- All 29 supplied runtime files matched the 1.7 manifest SHA-256 hashes before migration.
-- All standalone JavaScript files passed Node syntax checks after migration.
-- Local HTML asset references resolve; no old renamed filenames remain in runtime text.
-- Browser smoke tests were attempted but Chromium blocked local HTTP navigation (ERR_BLOCKED_BY_ADMINISTRATOR). No browser regression pass is claimed. Physical iPhone, offline activation, Math.js and SymPy remain unverified.
-- No feature changes or code merging attempted.
+Passed: JavaScript syntax checks (external and inline), local HTML asset existence, release metadata and cache revision consistency. Browser navigation was blocked by environment policy for both localhost and intercepted test origin; runtime, service worker lifecycle, visual layout and iPhone regression testing remain unverified.

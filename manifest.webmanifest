@@ -1,1 +1,17 @@
-{"name":"CalcLab","short_name":"CalcLab","start_url":"./","scope":"./","display":"standalone","background_color":"#20262d","theme_color":"#20262d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "The Cow-culator",
+  "short_name": "Cow-culator",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#20262d",
+  "theme_color": "#20262d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

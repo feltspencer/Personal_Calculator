@@ -1,5 +1,5 @@
-# CalcLab 1.8 — stable source paths
+# The Cow-culator 1.9
 
-Baseline: the supplied 1.7 repository. Upload all files in the patch to the repository root, replacing matching names. Delete the old paths listed in RELEASE-MANIFEST.json in the same commit if possible. Keep all other files. Wait for GitHub Pages to deploy; use repair.html if the app is stale. Do not clear site data.
+Requires the complete 1.8 baseline. Upload patch files to repository root, replacing matching names. No source files need deletion or renaming. Existing storage keys and cache prefix remain unchanged. Wait for deployment, reopen the app online, and verify the footer says The Cow-culator · v1.9. If stale, open repair.html. Do not clear site data.
 
-This migration preserves script order, CSS order, mathematical logic and localStorage keys. Modules with different responsibilities remain separate. Future updates must use these stable paths.
+The main workspace now uses flatter keys, clearer expression and result display, and structured history rows. Existing math modules are retained.

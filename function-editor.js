@@ -139,6 +139,5 @@ window.openPage=function(id){if(page==='functions'&&id!=='functions'&&view==='ed
  const r=previousOpenPage(id);if(id==='functions'&&view!=='edit')showLibrary();return r;
 };
 showLibrary();
-window.CalcLabRelease={version:'1.8',base:'1.7',interface:'layered-function-editor'};
 window.CalcLab17={openLibrary:showLibrary,edit:beginEdit,commit,cancel,key,lint,view:()=>view,draft:()=>draft,cursor:()=>cursor};
 })();

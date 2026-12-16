@@ -112,5 +112,5 @@ $('offlineCheck').onclick=async ()=>{
    out.textContent=`App files: ${cached.filter(Boolean).length}/${local.length} cached\nMath.js: ${remote?'cached from a prior online visit':'not yet cached'}\nSymPy/Pyodide: online on-demand (not guaranteed offline)\nCurrent engine: ${window.CalcLabOfflineMath?'basic fallback':'Math.js advanced'}\nTest in airplane mode for actual offline availability.`
  }catch(e){out.textContent=error(e)}
 };
-const version=$('foundationEngineStatus');if(version)version.textContent=(window.CalcLabOfflineMath?'BASIC ENGINE · offline fallback':'ADVANCED ENGINE · Math.js')+' · CalcLab 1.5';
+const version=$('foundationEngineStatus');if(version)version.textContent=(window.CalcLabOfflineMath?'BASIC ENGINE · offline fallback':'ADVANCED ENGINE · Math.js');
 })();
