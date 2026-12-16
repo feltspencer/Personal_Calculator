@@ -1,6 +1,6 @@
 {
-  "release": "1.9",
-  "baseline": "1.8",
+  "release": "1.10",
+  "baseline": "1.9",
   "name": "The Cow-culator",
   "changed_or_added_files": [
     "README.md",
@@ -8,14 +8,11 @@
     "TEST-REPORT.md",
     "design-system.css",
     "design-system.js",
-    "engine-integration.js",
-    "enhancements.js",
-    "function-editor.js",
+    "graph-interactions.js",
     "index.html",
-    "manifest.webmanifest",
+    "interaction.js",
     "repair.html",
-    "sw.js",
-    "workspace.js"
+    "sw.js"
   ],
   "removed_files": []
 }

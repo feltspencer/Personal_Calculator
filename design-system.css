@@ -94,3 +94,20 @@ body{background:var(--cl-bg);font-family:system-ui,-apple-system,'Helvetica Neue
 #utilityContent .history-item{display:flex;flex-direction:column;gap:5px;padding:12px;text-align:left;background:#304653;color:#f0f4f2}
 .history-expression{font-weight:500;overflow-wrap:anywhere}.history-result{font-size:19px;text-align:right;color:#d7ead6;overflow-wrap:anywhere}
 @media(max-height:740px){#calculator .lcd{flex-basis:clamp(120px,22dvh,158px);padding:6px 9px;gap:1px}#calculator .math-preview{min-height:24px;max-height:40px}#calculator .answer{min-height:30px;font-size:clamp(24px,6vw,34px)}}
+
+/* Centered keycaps and compact workspace, release 1.10. */
+#calculator .key{display:grid;place-items:center;padding:0 3px;overflow:hidden;line-height:1;letter-spacing:0;font-size:clamp(14px,4vw,21px)}
+#calculator .key .face{display:block;width:100%;text-align:center;transform:none;line-height:1.12;overflow:hidden;text-overflow:clip;white-space:nowrap;font-size:inherit}
+#calculator .key .face.long-label{font-size:clamp(10px,2.9vw,15px);letter-spacing:0}
+#calculator .key.has-secondary .face{transform:translateY(4px)}
+#calculator .key .sub{top:3px;left:5px;font-size:clamp(8px,2.1vw,10px);line-height:1}
+#calculator .calc-tools button,#graph button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;min-width:0;padding-inline:3px}
+#calculator .lcd{flex-basis:clamp(110px,20dvh,170px)}
+#calculator .expr{flex:0 1 auto;min-height:24px;font-size:clamp(16px,4.5vw,22px)}
+#calculator .answer{margin-top:auto;font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#calculator .foot{flex-shrink:0;display:block}
+#graph .graphviewport{flex:1 0 230px;min-height:230px;background:#e3ebdf}
+#graph .graphreadout{max-height:none;min-height:38px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#graph .graphbuttons{flex-wrap:wrap}#graph .graphbuttons button{flex:1 1 16%;white-space:normal;font-size:clamp(10px,2.8vw,13px)}
+#graph #graphTrace[aria-pressed=true]{background:#d7b371;color:#17232a}
+@media(max-height:740px){#calculator .lcd{flex-basis:clamp(100px,19dvh,135px)}#calculator .key.has-secondary .face{transform:translateY(3px)}}
