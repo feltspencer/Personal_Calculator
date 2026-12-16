@@ -111,3 +111,12 @@ body{background:var(--cl-bg);font-family:system-ui,-apple-system,'Helvetica Neue
 #graph .graphbuttons{flex-wrap:wrap}#graph .graphbuttons button{flex:1 1 16%;white-space:normal;font-size:clamp(10px,2.8vw,13px)}
 #graph #graphTrace[aria-pressed=true]{background:#d7b371;color:#17232a}
 @media(max-height:740px){#calculator .lcd{flex-basis:clamp(100px,19dvh,135px)}#calculator .key.has-secondary .face{transform:translateY(3px)}}
+/* Touch-first workspace refinement. Preserve graph gesture handling. */
+#app{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#calculator .key:active,.cl17-key:active{filter:brightness(1.2);transform:translateY(1px)}
+#calculator .key .face.long-label{font-size:clamp(9px,2.65vw,14px)}
+#calculator .math-preview{max-height:100px;min-height:0}
+math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math .math-hole{color:#8a531c}
+@media(display-mode:standalone){#app{padding-top:max(8px,env(safe-area-inset-top,0px))}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}button:active{transform:none!important}}

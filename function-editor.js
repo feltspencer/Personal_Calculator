@@ -15,12 +15,12 @@ const root=document.createElement('div');root.id='cl17Root';root.innerHTML=`
   <div class="cl17-lcd" role="group" aria-label="Function expression">
    <div class="cl17-lcd-top"><span id="cl17EquationName">f(x) =</span><span id="cl17CursorPosition">0 / 0</span></div>
    <div id="cl17Text" class="cl17-expression" role="textbox" aria-label="Expression; tap a character to move cursor" aria-readonly="true" tabindex="0"></div>
-   <div id="cl17Math" class="cl17-math" aria-label="Formatted mathematical preview"></div>
+   <div id="cl17Math" class="cl17-math" aria-label="Editable mathematical layout"></div>
   </div>
   <div id="cl17Notice" class="cl17-notice" role="status" aria-live="polite">Use the keypad to enter a function.</div>
   <div class="cl17-edit-actions" role="group" aria-label="Editing commands">
-   <button data-cl17-command="HOME" type="button">|◀</button><button data-cl17-command="UNDO" type="button">↶ Undo</button>
-   <button data-cl17-command="REDO" type="button">↷ Redo</button><button data-cl17-command="END" type="button">▶|</button>
+   <button data-cl17-command="PREV" type="button">◀ Slot</button><button data-cl17-command="UNDO" type="button">↶ Undo</button>
+   <button data-cl17-command="REDO" type="button">↷ Redo</button><button data-cl17-command="NEXT" type="button">Slot ▶</button>
   </div>
   <div class="cl17-layers" role="tablist" aria-label="Keyboard layout">
    <button data-cl17-layer="numbers" type="button" role="tab">NUMBERS</button>
@@ -62,7 +62,8 @@ const layouts={
 };
 function show(next){view=next;for(const [name,id] of [['library','cl17Library'],['edit','cl17Editor'],['extras','cl17Extras']])$(id).hidden=name!==next;
  section.dataset.cl17View=next;}
-function lint(v){if(!v.trim())return'Enter an expression before saving.';
+function lint(v){if(/\(\s*\)/.test(v))return'Complete every empty math slot.';
+ if(!v.trim())return'Enter an expression before saving.';
  if(v.length>240)return'Expression is too long (maximum 240 characters).';
  let level=0;for(const char of v){if(char==='(')level++;if(char===')'&&--level<0)return'Extra closing parenthesis.';}
  if(level>0)return`Add ${level} closing parenthesis${level===1?'':'es'}.`;
@@ -93,7 +94,7 @@ function render(){const display=$('cl17Text');display.replaceChildren();
  if(cursor===draft.length){const caret=document.createElement('span');caret.className='cl17-caret';caret.setAttribute('aria-hidden','true');display.append(caret)}
  display.setAttribute('aria-label',`Expression: ${draft||'empty'}, cursor position ${cursor}`);
  $('cl17CursorPosition').textContent=`${cursor} / ${draft.length}`;
- const math=$('cl17Math');math.replaceChildren();math.append(window.CalcLabMathView.create(draft||'0'));
+ const math=$('cl17Math');math.replaceChildren();math.append(window.CalcLabMathView.create(draft||'0',cursor));
  const problem=lint(draft);$('cl17Notice').textContent=problem||'Ready to save · all workspaces share this function';
  $('cl17Notice').dataset.invalid=String(Boolean(problem));
 }
@@ -119,13 +120,13 @@ function commit(){const error=lint(draft);if(error){$('cl17Notice').textContent=
  functionStore[slot].expr=draft;functionStore[slot].enabled=true;selectedFunction=slot;fnCursor=draft.length;
  saveFunctions();renderFunctionEditor();showLibrary();return true}
 function cancel(){showLibrary()}
-$('cl17Math').addEventListener('click',e=>{const n=e.target.closest('[data-start]');if(!n)return;const r=n.getBoundingClientRect();cursor=Number(e.clientX<r.left+r.width/2?n.dataset.start:n.dataset.end);render()});
+$('cl17Math').addEventListener('click',e=>{const n=e.target.closest('[data-start]');if(!n)return;const r=n.getBoundingClientRect();cursor=Number(n.dataset.start)+Math.round((Number(n.dataset.end)-Number(n.dataset.start))*Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))));render()});
 $('cl17Text').addEventListener('click',e=>{const target=e.target.closest('[data-position]');if(!target){cursor=draft.length}else{
  const pos=Number(target.dataset.position),rect=target.getBoundingClientRect();cursor=pos+(e.clientX>rect.left+rect.width/2?1:0);
  }render()});
 $('cl17Text').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
  e.preventDefault();key(e.key==='ArrowLeft'?'◀':'▶')}else if(e.key==='Backspace'){e.preventDefault();key('DEL')}
- else if(e.key.length===1||e.key==='Enter'){e.preventDefault()}});
+ else if(e.key==='Tab'){e.preventDefault();key(e.shiftKey?'PREV':'NEXT')}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(/^[0-9a-zA-Z+*/^().,\-]$/.test(e.key))key(e.key)}else if(e.key==='Enter'){e.preventDefault()}});
 $('cl17Editor').querySelectorAll('[data-cl17-command]').forEach(btn=>btn.onclick=()=>key(btn.dataset.cl17Command));
 $('cl17Editor').querySelectorAll('[data-cl17-layer]').forEach(btn=>btn.onclick=()=>{layer=btn.dataset.cl17Layer;buildKeys()});
 $('cl17Save').onclick=commit;$('cl17Clear').onclick=()=>key('CLEAR');$('cl17Cancel').onclick=cancel;

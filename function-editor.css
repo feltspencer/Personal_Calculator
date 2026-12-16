@@ -56,3 +56,8 @@
 @media(max-height:720px){.cl17-view{gap:6px}.cl17-heading{min-height:41px;padding-bottom:5px}.cl17-list{grid-template-rows:repeat(6,minmax(48px,1fr));gap:4px}.cl17-lcd{min-height:85px;padding:8px}.cl17-lcd-top{font-size:11px}.cl17-math{max-height:22px}.cl17-notice{font-size:10px}.cl17-keys{min-height:220px;gap:4px}.cl17-edit-actions button{min-height:34px!important}.cl17-layers button{min-height:38px!important}.cl17-editor-footer{min-height:44px}#functions .cl17-editor-footer button{min-height:44px}}
 @media(max-height:650px){.cl17-heading small{display:none}.cl17-lcd{min-height:77px}.cl17-math{display:none}.cl17-edit-actions{display:none}.cl17-keys{min-height:215px;gap:3px}}
 @media(prefers-reduced-motion:reduce){.cl17-caret{animation:none}}
+#functions .cl17-math{display:block;min-height:46px;max-height:112px;font-size:clamp(19px,5vw,26px);overflow:auto;padding:5px;text-align:right}
+#functions .cl17-math [data-start]{cursor:pointer}
+#functions .cl17-edit-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#functions .cl17-edit-actions button{font-size:clamp(10px,2.8vw,14px);padding-inline:2px}
+#functions .cl17-view{overflow-y:auto;min-height:0}

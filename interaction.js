@@ -3,7 +3,7 @@
 const calcUndo=[],calcRedo=[],fnUndo=Array.from({length:6},()=>[]),fnRedo=Array.from({length:6},()=>[]);let restoring=false;
 const snapshot=()=>({text:expr,cursor:window.CalcLabEditCursor?.position?.()??expr.length});
 function pushCalc(before){if(restoring)return;const last=calcUndo.at(-1);if(last?.text===before.text&&last?.cursor===before.cursor)return;calcUndo.push(before);if(calcUndo.length>90)calcUndo.shift();calcRedo.length=0}
-function renderPreview(){const t=$('mathPreview');if(!t)return;t.hidden=!expr || /^[0-9.]+$/.test(expr);t.replaceChildren(CalcLabMathView.create(expr||'0'));t.setAttribute('aria-label','Mathematical preview: '+(expr||'0'))}
+function renderPreview(){const t=$('mathPreview');if(!t)return;t.hidden=!expr || /^[0-9.]+$/.test(expr);t.replaceChildren(CalcLabMathView.create(expr||'0',window.CalcLabEditCursor?.position?.()??expr.length));t.setAttribute('aria-label','Mathematical preview: '+(expr||'0'))}
 $('mathPreview').addEventListener('click',e=>{const n=e.target.closest('[data-start]');if(!n)return;const r=n.getBoundingClientRect();window.CalcLabEditCursor?.setPosition?.(Number(e.clientX<r.left+r.width/2?n.dataset.start:n.dataset.end))});
 const initialDisplay=display;display=function(message){initialDisplay(message);renderPreview()};
 const initialInsert=insert;insert=function(token){const before=snapshot();initialInsert(token);if(expr!==before.text)pushCalc(before)};

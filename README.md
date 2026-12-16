@@ -1,2 +1,2 @@
-# The Cow-culator v1.11
-Patch baseline: v1.10. Replace matching files; no deletions or new runtime files. Pinch graph to zoom, drag to pan. In function editor Symbols, use fraction, power and root templates; tap numbers or variables in the formatted preview to move the linear cursor. Complete expressions before saving.
+# The Cow-culator 1.13
+Combined 1.12/1.13 update from 1.11. Extract patch into repository root and replace matching files; add apple-touch-icon.png. No deletions. Reload online to update cache. Function editor Symbols: a/b, power, root; tap slots or use Slot arrows. Existing storage and graph gestures unchanged.
