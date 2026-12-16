@@ -5,7 +5,7 @@ let cursor=expr.length,polar=false;
 const oldInsert=insert;insert=function(s){const next=CalcLabEditor.apply({text:expr,cursor},s);expr=next.text;cursor=next.cursor;display()};
 const oldAction=action;action=function(a){if(a==='DEL'){const next=CalcLabEditor.apply({text:expr,cursor},'DEL');expr=next.text;cursor=next.cursor;display();return}if(a==='CLEAR')cursor=0;const before=expr;oldAction(a);if(a==='±')cursor=expr.length;else if(expr!==before&&a!=='CLEAR')cursor=expr.length};
 const oldDisplay=display;display=function(msg){oldDisplay(msg);cursor=Math.min(cursor,expr.length);const field=$('expression'),text=expr||'0',mark=document.createElement('span');mark.className='cursor-caret';mark.setAttribute('aria-label','Cursor');field.replaceChildren(document.createTextNode(text.slice(0,cursor)),mark,document.createTextNode(text.slice(cursor)))};
-window.CalcLabEditCursor={toEnd:()=>{cursor=expr.length;display()}};
+window.CalcLabEditCursor={toEnd:()=>{cursor=expr.length;display()},position:()=>cursor,setPosition:(n)=>{cursor=Math.min(expr.length,Math.max(0,Number(n)||0));display()}};
 $('cursorLeft').onclick=()=>{cursor=Math.max(0,cursor-1);display()};$('cursorRight').onclick=()=>{cursor=Math.min(expr.length,cursor+1);display()};
 $('contrastToggle').onclick=()=>{document.body.classList.toggle('high-contrast');localStorage.setItem('calclab-high-contrast',document.body.classList.contains('high-contrast')?'1':'0')};if(localStorage.getItem('calclab-high-contrast')==='1')document.body.classList.add('high-contrast');
 $('complexMode').onclick=()=>{polar=!polar;$('complexMode').textContent='COMPLEX: '+(polar?'POLAR':'RECT');display()};

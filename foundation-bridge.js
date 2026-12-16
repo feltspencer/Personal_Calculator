@@ -7,7 +7,7 @@
   let results=[];try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(Array.isArray(v))results=v.slice(0,80)}catch{}
   const lastLegacyFormat=format;
   let lastResult=null;
-  function currentEngine(){return F.engine({math,functions:functionStore,angle:rad?'RAD':'DEG',scope:{Ans:ans,M:memory}})}
+  function currentEngine(){return F.engine({math,functions:functionStore,angle:rad?'RAD':'DEG',scope:{Ans:ans,M:memory,...(window.CalcLab13Params?.scope()||{})}})}
   function result(source,scope={}){return currentEngine().evaluate(source,{scope})}
   function calc(source){const r=result(source);lastResult=r;return r.value}
   // Single public evaluation path: calculator, graph, table and named functions all use this.
