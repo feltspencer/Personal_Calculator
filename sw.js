@@ -2,22 +2,22 @@
    The local application is cached; the Math.js CDN remains optional; SymPy/Pyodide
    requires connectivity for first use. All cache replacements preserve localStorage. */
 'use strict';
-const CACHE = 'calclab-v170-20261216';
-const REV = '?v=151'; // Unchanged 1.5.1 assets retain their hashes
+const CACHE = 'calclab-v180';
+const REV = '?v=180'; // Unchanged 1.5.1 assets retain their hashes
 const SCRIPT_FILES = [
   'offline-core.js','editor.js','graph.js','advanced.js','core.js',
-  'enhancements.js','ui11.js','foundation.js','foundation-bridge.js',
-  'mathview13.js','interaction13.js','parameters13.js','graph14.js',
-  'engine15.js','upgrade15.js'
+  'enhancements.js','workspace.js','foundation.js','foundation-bridge.js',
+  'mathview.js','interaction.js','parameters.js','graph-interactions.js',
+  'engine.js','engine-integration.js'
 ];
-const STYLE_FILES = ['ui11.css','interface13.css','engine15.css'];
+const STYLE_FILES = ['workspace.css','interface.css','engine.css'];
 const LOCAL = [
   './','./index.html','./repair.html','./manifest.webmanifest','./icon.svg',
-  './symbolic15.py','./cas15.worker.js','./sw.js',
+  './symbolic.py','./cas.worker.js','./sw.js',
   ...SCRIPT_FILES.map(f => './' + f + REV),
   ...STYLE_FILES.map(f => './' + f + REV),
-  './design16.css?v=160','./design16.js?v=160',
-  './design17.css?v=170','./editor17.js?v=170'
+  './design-system.css?v=180','./design-system.js?v=180',
+  './function-editor.css?v=180','./function-editor.js?v=180'
 ];
 const MATH = 'https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 

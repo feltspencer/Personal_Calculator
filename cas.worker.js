@@ -8,7 +8,7 @@ async function prepare(){
     importScripts(PYODIDE_URL+'pyodide.js');
     const py=await self.loadPyodide({indexURL:PYODIDE_URL});
     await py.loadPackage('sympy');
-    const source=await fetch('./symbolic15.py',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Symbolic source failed to load.');return r.text()});
+    const source=await fetch('./symbolic.py',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Symbolic source failed to load.');return r.text()});
     await py.runPythonAsync(source);
     return py;
   })().catch(e=>{loading=null;throw e});

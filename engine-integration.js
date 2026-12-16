@@ -11,7 +11,7 @@ let casWorker=null,casSeq=0,casJobs=new Map();
 function requestCAS(payload){
   if(!window.Worker) return Promise.reject(new Error('This browser does not support symbolic worker calculations.'));
   if(!casWorker){
-   casWorker=new Worker('./cas15.worker.js');
+   casWorker=new Worker('./cas.worker.js');
    casWorker.onmessage=({data})=>{const job=casJobs.get(data.id);if(!job)return;clearTimeout(job.timer);casJobs.delete(data.id);job.resolve(data.response)};
    casWorker.onerror=(ev)=>{for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('SymPy worker failed to initialize.'))}casJobs.clear();casWorker.terminate();casWorker=null};
   }
@@ -105,7 +105,7 @@ $('convert').onclick=()=>result('engOutput',()=>{
 
 // Offline state reports actual cache evidence; never claims an untested install is complete.
 $('offlineCheck').onclick=async ()=>{
- const out=$('offlineOutput'),local=['./index.html','./engine15.js','./upgrade15.js','./symbolic15.py','./cas15.worker.js'];
+ const out=$('offlineOutput'),local=['./index.html','./engine.js','./engine-integration.js','./symbolic.py','./cas.worker.js'];
  if(!('caches' in window)){out.textContent='Cache Storage unavailable here. Install via HTTPS on GitHub Pages.';return}
  try{const cached=await Promise.all(local.map(async u=>!!(await caches.match(new URL(u,location.href).href))));
    const remote=await caches.match('https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js');
