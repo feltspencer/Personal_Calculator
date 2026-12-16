@@ -1,63 +1,58 @@
-# CalcLab 1.2 — Mathematical Foundation
+# CalcLab 1.3 — Mathematical Interaction and Workflow Navigation
 
-**Release focus:** Consistent evaluation, typed results, input validation, function dependency checking, meaningful errors, and reliable number formatting. The HP-inspired mobile calculator design and the existing workspaces remain intact. This is **not** the 1.3 editor, 1.4 graphing, or 1.5 symbolic/offline engine release.
+## Install on GitHub Pages
 
-## GitHub Pages installation
+Extract **calclab-v1.3-deploy.zip** and upload *all 17 runtime files* to the **root** of your existing `calclab` GitHub repository. Replace older versions. Do **not** upload the ZIP itself or an extra enclosing folder. GitHub Pages remains configured to deploy `main` / `(root)`. Commit, allow Pages to deploy, then close/reopen the installed Home Screen app if needed. The service worker now uses `calclab-v13-20261216` and clears old CalcLab caches. Avoid deleting Safari site data if you want to retain your locally saved functions and history.
 
-Upload these **runtime files** to the ROOT of your `calclab` GitHub Pages repository, replacing their previous versions:
+## Navigation and development tags
 
-- `index.html`
-- `ui11.css`, `ui11.js`
-- `foundation.js`, `foundation-bridge.js` **(new)**
-- `offline-core.js`, `editor.js`, `core.js`, `advanced.js`, `enhancements.js`, `graph.js`
-- `sw.js`, `manifest.webmanifest`, `icon.svg`
+Sidebar navigation is grouped by common workflow:
 
-The two new foundation files are required. The remaining files must be updated together because the HTML and JavaScript interfaces have changed. Commit your changes and allow GitHub Pages to deploy. The service-worker cache uses a new `calclab-v12-20261216` key. Check the website in Safari if your installed Home Screen app still shows the older build. **Do not delete the site's data just to update**: that would erase locally stored calculations and functions.
+- **EVERYDAY** — Calculator (STABLE), Functions (BETA)
+- **EXPLORE** — Graphing (BETA), Tables (BETA), Statistics (EARLY)
+- **SOLVE** — Calculus (BETA), Matrices (BETA), Differential equations (EARLY)
+- **TOOLS** — Engineering (EARLY)
 
-The test files, reports, and preview screenshots are for development and are **not required** for GitHub Pages. The project remains a static web app, without an App Store membership or paid Python server.
+`STABLE` means routine input/operations have automated regression coverage, **not** mathematical certification. `BETA` means usable but still expanding and/or only partially verified. `EARLY` means substantive gaps, prototype methods, or limited testing. History and Settings remain calculator overlays, not redundant top-level pages.
 
-## Architecture and decisions
+## New interaction capabilities
 
-- `foundation.js`: a browser/Node-compatible pure mathematical façade. Standardizes normalization, validation, function references, dependency checks, evaluated result metadata, formatting, and error codes. Unlike a second full parser, it delegates numerical work to the configured backend: Math.js when loaded, the existing **limited** offline evaluator otherwise.
-- `foundation-bridge.js`: routes the main calculator, graph and table functions, the primary numeric Calculus/ODE expression compilation, and engineering expression entry through the façade. Preserves the former `calclab07`, `calclab-functions-v08`, and table visibility storage formats. Maintains `calclab12-format` for display settings and `calclab12-results` for structured metadata about new results, alongside the original human-readable history.
-- `foundation.js` does **not** use `eval()` or `new Function()`. Inputs have length, token and nesting limits, reject unexpected characters and selected dangerous Math.js operations, and reject assignments. This is defense-in-depth, not an independently audited security boundary.
-- Named `f`, `g`, `h`, and `Y1` through `Y6` functions reference the shared six function slots; references can compose, and direct/indirect cycles are detected.
-- Result objects distinguish numeric types (number, complex, fraction, BigNumber, unit, matrix), exactness where established, approximate status, runtime/backend, angle mode, warnings and errors. Structured history preserves **display and metadata** but does not yet serialize every arbitrary Math.js result value for lossless restoration.
-- Fixed SCI, ENG, FIX and AUTO formatting, with a selectable 0–12 digit setting and optional SI-prefix output. In SCI/ENG/AUTO the setting is **significant digits** (minimum 1); in FIX, it is decimal places. The displayed string never replaces the underlying in-memory numerical answer.
-- Nonfinite arithmetic (including overflow, division by zero and undefined real-domain values) returns an explicit error instead of silently setting `Ans` to Infinity/NaN. When the full Math.js backend is present, complex-valued results such as `sqrt(-1)` may be valid, rather than a real-domain error.
+- **Textbook-style expression preview:** a dependency-free native MathML display formats supported arithmetic, fractions, exponents, roots, function calls, and exponential functions. The editable underlying input is still a cursor-aware **string expression**; this release is **not yet a complete two-dimensional structured editor** with fraction-slot cursor navigation. Unsupported/incomplete syntax falls back to harmless plain text. MathML rendering uses text nodes and never evaluates untrusted input.
+- **Undo/redo for calculator expression and function edits:** up to 90 snapshots per undo stack. The current answer and memory register are not included in undo snapshots. Editing remains through CalcLab's custom touch keyboard without opening iOS keyboard.
+- **Matrix editor:** directly edit cells in A and B, resize rows and columns (1×1 through 5×5), move between cells, use a custom numerical keypad, and undo/redo edits. It synchronizes with the previously implemented determinant, inverse, RREF, transpose, multiplication, addition, and eigenvalue operations. Blank or malformed cells cannot be submitted. The **5×5 limit** is a deliberate touch-layout constraint; a larger editor is future work. Numeric-only cells are supported for now.
+- **Scalar parameters:** `a` and `b` are saved locally with a custom numeric keypad in the Functions workspace; they are available in calculator evaluations, graph expressions, tables, and calculus selections through the shared engine. This first pass supports finite decimal parameter values only; full symbolic variable definitions and live sliders are planned for 1.4.
+- **Improved navigation:** consistent categorized sidebar and on-screen development badges, instead of an undifferentiated list of pages.
 
-## Independent comparisons and conventions
+## Research-derived choices
 
-- **NumWorks:** adopts the distinction between exact and approximate results and a reusable `Ans` convention, though this release does not implement a complete symbolic exact-result engine.
-- **Math.js:** retains its parser, typed numeric ecosystem and ability to compile reusable expressions; guards the accepted expression surface and avoids relying on mutable parser state. Math.js is still loaded from a **version-pinned CDN** (`13.2.0`) and is not yet bundled for fully offline advanced work.
-- **TI-84, scientific and engineering calculators:** keeps radian/degree modes, mathematical order of operations, and engineering exponents divisible by three. Calculator display formatting is separate from numerical storage.
+- TI's matrix editing workflows suggest a cell-by-cell grid with dimensions and direct navigation instead of comma/semicolon strings. Reference: https://education.ti.com/en/product-resources/eguides/eguide-84-evo/calculator/calc-how-to/create-and-store-a-matrix
+- Math.js expression-tree documentation motivated a non-destructive mathematical view; 1.3 uses a much smaller local display parser to avoid requiring Math.js for the visual layer: https://mathjs.org/docs/expressions/expression_trees.html
+- MathLive is a benchmark for full native 2-D editor cursor navigation and mathematical virtual-keyboard interactions. CalcLab 1.3 deliberately does not claim that entire capability: https://mathlive.io/mathfield/api/
 
-Sources: https://mathjs.org/docs/expressions/parsing.html ; https://mathjs.org/docs/expressions/security.html ; https://mathjs.org/docs/core/configuration.html ; https://www.numworks.com/manual/calculation/
+## Testing and limitations
 
-## Test commands
+Tested locally on December 16, 2026:
 
-From this project folder, with Node, Python 3, Chromium and Playwright installed:
+- 340 foundation numerical assertions, 740 comparisons against independent high-precision mpmath references, 10 existing core checks, 11 offline-parser checks, 10 editor checks.
+- 39 existing integration checks plus 93 new interface checks across simulated 375×667, 390×844 and 430×932 iPhone-size Chromium viewports.
+- 270 math-display rendering and malformed-input cases.
+- Startup JavaScript errors and horizontal page overflow: none in these simulated configurations.
 
-```
-node --check foundation.js
-node --check foundation-bridge.js
+**Not verified:** physical iPhone Safari touch behavior, full online Math.js backend from its CDN, end-to-end numerical matrix operations when that backend is unavailable, full offline symbolic math, and robust 2D cursor navigation inside fraction/exponent slots. No claim of TI-84 parity or engineering-grade certification is made.
+
+## Local checks
+
+Node 22+, Python, Playwright/Chromium, and `mpmath` are used for the bundled tests. Example commands:
+
+```sh
 node test-foundation.js
-python oracle-test.py
 node test-core.js
-node test-offline.js
 node test-editor.js
-python verify_release.py
+node test-offline.js
+python oracle-test.py
 python test-browser-foundation.py
+python test-browser13.py
+python test-mathview13.py
 ```
 
-The independent mathematical oracle uses Python `mpmath`. Refer to `TEST-RESULTS.txt` for counts and limitations. The browser tests run simulated phone dimensions in Chromium, **not on physical Safari**. CDN access is unavailable in the test environment, so full Math.js parsing and advanced symbolic features were **not end-to-end tested** in this release. This limitation matters when using CalcLab for engineering calculations.
-
-## Important limitations and remaining 1.2→1.5 work
-
-- Full Math.js and symbolic calculus/advanced matrix operations still require the online library. Pyodide/SymPy, fully offline advanced math, and unit-aware dimensional analysis remain future 1.5 work.
-- Degree-mode trig, named function evaluation, and basic arithmetic are tested in the offline backend; full Math.js behavior must be verified on a connected iPhone.
-- The offline evaluator supports fewer symbols and operations than Math.js. The UI clearly identifies it as `BASIC ENGINE` instead of presenting it as equivalent.
-- Legacy specialized algorithms (e.g. symbolic derivative routines, numerical root-search, matrix solvers) still use their established Math.js/CalcCore methods. Their inputs now use the shared evaluation/compiler where applicable, but algorithms have **not** been rewritten or independently certified.
-- Large nested factorials/powers and extremely expensive functions should eventually execute in a bounded worker to protect responsiveness.
-- The app does not provide medical, financial, industrial or safety-critical calculation guarantees.
-- 1.3 will focus on structured math editing and a true visual matrix editor; 1.4 on linked graphs; 1.5 on deeper symbolic/engineering math and complete offline dependency packaging.
+Deploy only the runtime contents of the deployment ZIP; tests and preview images are provided in the source-and-tests ZIP.

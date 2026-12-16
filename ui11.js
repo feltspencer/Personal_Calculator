@@ -33,7 +33,7 @@
   // Indicate insertion position inside an expression; cursor remains owned by enhancements.js.
   const caretStyles=document.createElement('style');caretStyles.textContent='.cursor-caret{display:inline-block;width:2px;height:1.05em;vertical-align:middle;background:#203f35;animation:caret-blink 1.1s steps(2) infinite}';document.head.append(caretStyles);
   const origOpenPage=openPage;
-  openPage=function(id){origOpenPage(id);const titles={calculator:'CALCULATOR',graph:'GRAPH',functions:'FUNCTIONS',table:'TABLE',calculus:'CALCULUS',ode:'DIFFERENTIAL EQ.',matrix:'MATRICES',statistics:'STATISTICS',engineering:'ENGINEERING',history:'HISTORY'};el('workspaceTitle').textContent=titles[id]||id.toUpperCase();closeUtility()};
+  openPage=function(id){origOpenPage(id);const titles={calculator:'CALCULATOR',graph:'GRAPH',functions:'FUNCTIONS',table:'TABLE',calculus:'CALCULUS',ode:'DIFFERENTIAL EQ.',matrix:'MATRICES',statistics:'STATISTICS',engineering:'ENGINEERING',history:'HISTORY'};el('workspaceTitle').textContent=titles[id]||id.toUpperCase();const stage={calculator:'STABLE',functions:'BETA',graph:'BETA',table:'BETA',calculus:'BETA',matrix:'BETA',statistics:'EARLY',ode:'EARLY',engineering:'EARLY'}[id]||'EARLY';el('pageStage').textContent=stage;el('pageStage').className='page-stage status-'+stage.toLowerCase();closeUtility()};
   // Restore graph selected function and make selectors reflect all six saved equations.
   function refreshGraphSelectors(){
     for(const id of ['activeFn','compareFn']){
