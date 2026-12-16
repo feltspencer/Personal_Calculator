@@ -1,0 +1,78 @@
+/* CalcLab 1.6: visual design system. Applied after legacy styles on purpose.
+   Inspired by tactile HP controls, NumWorks task screens, and iOS touch guidance.
+   Tokens are shared across workspaces; no calculation engine changes. */
+[hidden]{display:none!important}
+:root{
+ --cl-bg:#0c141b;--cl-shell:#202c36;--cl-raised:#2d4050;--cl-surface:#243440;
+ --cl-line:#617a89;--cl-muted:#adc0c8;--cl-ink:#eff4f4;--cl-accent:#b8d4d6;
+ --cl-lcd:#b9ceb9;--cl-lcd-ink:#17362e;--cl-gold:#d5a15c;--cl-focus:#ffe59a;
+ --cl-gap:8px;--cl-radius:10px;--cl-tap:44px;
+}
+html,body{width:100%;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{background:var(--cl-bg);font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif;color:var(--cl-ink)}
+#app{width:100%;max-width:680px;height:100dvh;min-height:0;padding: max(15px,env(safe-area-inset-top,0px)) 12px max(9px,env(safe-area-inset-bottom,0px));background:linear-gradient(160deg,#394650,#263541 32%,#18232d 100%);box-shadow:inset 0 0 0 1px #66798570}
+@media (display-mode:standalone){#app{padding-top:max(48px,env(safe-area-inset-top,0px))}}
+#app>header{display:flex;align-items:center;height:52px;min-height:52px;padding:0 2px 8px;margin:0 0 8px;gap:9px;border-bottom:1px solid #96adb030}
+#app>header .brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;font-size:clamp(18px,5vw,23px)}
+#app>header .brand span{font-size:10px;letter-spacing:.8px;color:var(--cl-muted);margin:0}
+#app>header #menu,#app>header #angle{flex:none;min-width:74px;min-height:41px;border:1px solid #718b9a;border-radius:9px;background:#324654;color:#f0f3f2;font-weight:800;letter-spacing:.2px}
+#app>header #angle{min-width:53px}
+#app>header .page-stage{display:none!important} .workspace-title{display:none!important}
+.workspace:not(#calculator){gap:8px!important;padding:5px 2px 8px!important;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.workspace h2,.workspace .sectionhead h2{font-size:clamp(16px,4.2vw,21px);letter-spacing:.2px}
+.workspace .hint,.small-note{font-size:12px;line-height:1.4;color:var(--cl-muted)}
+.workspace:not(#calculator) button{border-radius:8px;box-shadow:inset 0 1px #ffffff17;transition:background-color .12s;min-height:var(--cl-tap);touch-action:manipulation}
+.workspace:not(#calculator) button:active{filter:brightness(1.18)}
+.workspace button:focus-visible,#drawer button:focus-visible,summary:focus-visible{outline:3px solid var(--cl-focus)!important;outline-offset:2px}
+.workspace input:not([type='checkbox']):not([type='range']),.workspace select,.workspace textarea{font-size:16px!important;min-height:44px;color:#f0f5f5;border:1px solid #778d9b;background:#12202b;border-radius:8px}
+.workspace input[type=checkbox]{accent-color:#3d99e5}
+.workspace summary{min-height:43px;display:flex;align-items:center;cursor:pointer;letter-spacing:.4px;font-size:12px!important;font-weight:800;color:#e9f0f1}
+.workspace details{border:1px solid #536c7b;border-radius:10px;background:#243540}
+.workspace .output,.workspace .enhance-output{border-radius:9px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.workspace .graphbuttons{display:flex;gap:6px;flex:none}.workspace .graphbuttons button{min-width:0;flex:1;padding:6px 3px;font-size:clamp(10px,2.7vw,13px)}
+.workspace .actions{gap:7px}
+/* A common instrument key language: neutral operations, ivory numerals, amber actions. */
+#calculator{min-height:0}
+#calculator .calc-tools{height:44px;min-height:44px;padding:0 2px 6px;gap:5px}
+#calculator .calc-tools button{min-height:36px;border-radius:8px;font-size:11px!important}
+#calculator .lcd{min-height:0;flex-basis:clamp(120px,23dvh,188px);padding:9px 12px;border-width:5px;border-radius:11px;background:linear-gradient(155deg,#bfd0b9,#a0b8a7);color:var(--cl-lcd-ink)}
+#calculator .lcd .answer{color:#14392f;font-size:clamp(27px,7vw,41px);font-weight:800}
+#calculator .math-preview{color:#254b40;font-size:clamp(16px,4.4vw,23px)}
+#calculator .keydeck{padding:8px 2px 3px;gap:clamp(4px,1.3vw,7px)}
+#calculator .key{border-radius:9px;min-width:0;letter-spacing:.2px;font-size:clamp(16px,4.3vw,23px)}
+#calculator .key .sub{font-size:clamp(9px,2.25vw,11px);letter-spacing:0}
+#calculator .key.num{background:linear-gradient(#f0efe6,#ccd2ce);color:#162934}
+#calculator .key.enter{background:linear-gradient(#e3b676,#bf8540);color:#17232a}
+#calculator .foot{color:#a9b7bf;font-size:9px}
+/* Workspaces get consistent panel spacing and compact, legible actions. */
+#graph .graphviewport{min-height:170px;border-radius:9px;overflow:hidden}
+#graph #graphCanvas{border-radius:9px}
+#graph .graphreadout{border-radius:8px;padding:5px;background:#20313e;color:#d1e1e3}
+#graph .graphselectors label{color:#dce7ea;font-size:11px}
+#graph .graph14{border-radius:8px}
+#graph .graph14 .mode-picks button{min-height:41px}
+#table #tableOutput{flex:1;min-height:150px}
+#table .table-grid{font-size:clamp(11px,2.7vw,14px)}
+#table .table-grid tr{height:36px}
+#table .table-grid th,#table .table-grid td{padding:8px 4px}
+#matrix .matrix-workbench{border-radius:10px;padding:9px}
+#matrix .matrix-cells{max-height:150px;min-height:75px}
+#matrix .matrix-row{min-height:39px}
+#matrix .matrix-resize button{font-size:11px}
+#matrix .matrix-keypad button{min-height:39px!important}
+#matrix .matrix-tool{min-height:35px!important}
+#drawer{width:min(335px,89vw);padding:calc(max(env(safe-area-inset-top,0px),24px) + 15px) 17px max(env(safe-area-inset-bottom),16px);background:#1c2a35}
+#drawer h2{font-size:24px}.nav-group-title{margin:14px 4px 3px;font-size:11px;color:#b0c4cc}
+#drawer button.nav-item{min-height:48px;padding:10px 12px;border-radius:10px;font-size:15px}
+#drawer .nav-status{font-size:10px!important;padding:4px 7px}
+.utility-sheet{border-radius:20px 20px 0 0}
+#functions{padding:5px 2px!important;gap:8px!important}
+#functions .fnrow{border-radius:9px}
+#functions .fnrow button{min-height:38px}
+#functions .fn-keypad button{font-size:clamp(13px,3.6vw,17px);min-width:0;border-radius:8px}
+#functions .fn-keypad .fn-num{background:linear-gradient(#f1f0e7,#cbd0cb);color:#17262e}
+#functions .fn-keypad .fn-op{background:linear-gradient(#6a808e,#475f6c);color:#fff}
+#functions .fn-keypad .fn-edit{background:linear-gradient(#e0ae69,#b37d39);color:#1b2a32}
+@media(max-height:740px){#app>header{height:43px;min-height:43px;margin-bottom:4px}#calculator .calc-tools{height:37px;min-height:37px}#calculator .lcd{flex-basis:clamp(110px,21dvh,153px)}#calculator .keydeck{padding-top:5px}}
+@media(max-width:360px){#app{padding-inline:7px}#app>header .brand{font-size:18px}#app>header #menu{min-width:65px}#calculator .key{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.workspace:not(#calculator) button{transition:none}}

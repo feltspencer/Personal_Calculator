@@ -2,8 +2,8 @@
    The local application is cached; the Math.js CDN remains optional; SymPy/Pyodide
    requires connectivity for first use. All cache replacements preserve localStorage. */
 'use strict';
-const CACHE = 'calclab-v151-recovery-20261216';
-const REV = '?v=151';
+const CACHE = 'calclab-v170-20261216';
+const REV = '?v=151'; // Unchanged 1.5.1 assets retain their hashes
 const SCRIPT_FILES = [
   'offline-core.js','editor.js','graph.js','advanced.js','core.js',
   'enhancements.js','ui11.js','foundation.js','foundation-bridge.js',
@@ -15,7 +15,9 @@ const LOCAL = [
   './','./index.html','./repair.html','./manifest.webmanifest','./icon.svg',
   './symbolic15.py','./cas15.worker.js','./sw.js',
   ...SCRIPT_FILES.map(f => './' + f + REV),
-  ...STYLE_FILES.map(f => './' + f + REV)
+  ...STYLE_FILES.map(f => './' + f + REV),
+  './design16.css?v=160','./design16.js?v=160',
+  './design17.css?v=170','./editor17.js?v=170'
 ];
 const MATH = 'https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 

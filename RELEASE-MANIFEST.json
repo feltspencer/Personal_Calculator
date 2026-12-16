@@ -1,117 +1,47 @@
 {
-  "release": "1.5.1",
-  "type": "full-recovery",
-  "based_on": "1.5",
-  "base_for_future_patches": "1.5.1",
-  "runtime_count": 25,
-  "runtime_files": {
-    "advanced.js": {
-      "sha256": "df91940fcda881c0fa46268a1e198678998e1512ac6049a3e3b5c187a6e3357b",
-      "bytes": 4004
-    },
-    "cas15.worker.js": {
-      "sha256": "378b881f1011a39b38231a23817f1f42c6a9d51e265f9d140a1906d90882f529",
-      "bytes": 1060
-    },
-    "core.js": {
-      "sha256": "8155a6f13f19944ceab6a319409981cd8741c8f79acb4eaa0f76cf306419bb9b",
-      "bytes": 3358
-    },
-    "editor.js": {
-      "sha256": "eeda8e7dadf49eb4af2369835d08dc872a4587d461e21f4c3a670a8ad6edd3ad",
-      "bytes": 641
-    },
-    "engine15.css": {
-      "sha256": "dd2e01a11597d562212c6e71f1acc29157888e832cb5121a2cb950acf0eb80fd",
-      "bytes": 2164
-    },
-    "engine15.js": {
-      "sha256": "48bf8813616a733607f740a219e69bed6e622508e38228cdc22220b0857f9d38",
-      "bytes": 15682
-    },
-    "enhancements.js": {
-      "sha256": "a0f1f33b26bf683735abb150160026b43d9eeec3ee25f3398aefbfa0609ada6a",
-      "bytes": 7891
-    },
-    "foundation-bridge.js": {
-      "sha256": "942f4289100ad2970accf499eda13d85a6fc790faa6dee452206d8fe13f2e270",
-      "bytes": 6905
-    },
-    "foundation.js": {
-      "sha256": "9792671a360761b70c1f326afc636e639cb1837e60f5f1324dcae9699448fa75",
-      "bytes": 9203
-    },
-    "graph.js": {
-      "sha256": "1055897eb5c2128fdd708670f01c17b13c278ed4fc602ba9c1238673986574e6",
-      "bytes": 9129
-    },
-    "graph14.js": {
-      "sha256": "b95862542135a5a8a4867c08a1bcd2ea1a39ecf0be75823730c23387cc3644b3",
-      "bytes": 18568
-    },
-    "icon.svg": {
-      "sha256": "c827ad08f53a8868a177cd4a7eb2c07a074a872c4812e1185addd893fbd5762a",
-      "bytes": 255
-    },
-    "index.html": {
-      "sha256": "f25bca39c1a51e7dcdb44e361ac54df8ae3d3b0dcdf71d3946ab04dcd39caed1",
-      "bytes": 58446
-    },
-    "interaction13.js": {
-      "sha256": "8713a68fd24fd79a69491030e5c7eb13da06dc88f2182ad3695fc6598d098726",
-      "bytes": 7977
-    },
-    "interface13.css": {
-      "sha256": "69e74295fe743e54be12ebf272461a8973bf510bd3fa224f85bf0ff38cecda49",
-      "bytes": 4950
-    },
-    "manifest.webmanifest": {
-      "sha256": "e2b475e765ec4522a9e5a7a99f76da5fbb3d82b8e08eb80e62648f56acf34013",
-      "bytes": 239
-    },
-    "mathview13.js": {
-      "sha256": "c6097a6149166a4e8ad983d07c55caeed0a2c9f99bf50189135a337e8b1301f9",
-      "bytes": 3001
-    },
-    "offline-core.js": {
-      "sha256": "d8591b10f62187a390c817ce19b43e99449d4d4a926792f3eeb77e11e460a1d3",
-      "bytes": 3251
-    },
-    "parameters13.js": {
-      "sha256": "9f6e415cd2f18f946c5bf8f4b8bcac03921c26e2373f7aba7fd765279e40e797",
-      "bytes": 2234
-    },
-    "repair.html": {
-      "sha256": "df302023331476c8e48c9453b4076341f3efc6cc6d740fb0efb256ef70158ba6",
-      "bytes": 3294
-    },
-    "sw.js": {
-      "sha256": "1080251f0447080c896c26d46779ec6c4fc66228f4228d26cf2dee024b46a470",
-      "bytes": 2956
-    },
-    "symbolic15.py": {
-      "sha256": "735101c6765fe85bfc63ffa395376b07b047b89bc4d4add4a0c34de030f841b5",
-      "bytes": 6985
-    },
-    "ui11.css": {
-      "sha256": "45b880738b0d77949f9b64958ec60ba4df448608b347b6cecb96d4e3efe1c3b3",
-      "bytes": 8909
-    },
-    "ui11.js": {
-      "sha256": "879ba7315aac396029b609e882fb861a9871dd55d1d16c43881595c8bf67081b",
-      "bytes": 10368
-    },
-    "upgrade15.js": {
-      "sha256": "d401742a9d26fcd253928b811d39d53a45d7b821d1c9ea29fe377bdbfc37c7e4",
-      "bytes": 9249
-    }
-  },
-  "external_dependencies": {
-    "mathjs": "https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js",
-    "sympy": "Pyodide + SymPy downloaded at first use; not included"
-  },
-  "documentation": [
+  "release": "1.7",
+  "baseline": "1.6",
+  "release_type": "incremental-patch",
+  "changed_or_added_files": [
     "README.md",
-    "RELEASE-MANIFEST.json"
-  ]
+    "TEST-REPORT.md",
+    "design17.css",
+    "editor17.js",
+    "index.html",
+    "repair.html",
+    "sw.js"
+  ],
+  "removed_files": [],
+  "runtime_sha256": {
+    "advanced.js": "df91940fcda881c0fa46268a1e198678998e1512ac6049a3e3b5c187a6e3357b",
+    "cas15.worker.js": "378b881f1011a39b38231a23817f1f42c6a9d51e265f9d140a1906d90882f529",
+    "core.js": "8155a6f13f19944ceab6a319409981cd8741c8f79acb4eaa0f76cf306419bb9b",
+    "design16.css": "f9a6647af30cda97ec6ff299103a6a7591f225f545cde61ec0d99ce8d4ba71e2",
+    "design16.js": "6838cbb3ed9202250db7f947fcc8ecc30144dd29d734ab50eb56132b3539aa4c",
+    "design17.css": "dd9ae2fe11d5a971055f1aa614dc6ed0b727ae99e4e33d4c8bcca8579ae499ad",
+    "editor.js": "eeda8e7dadf49eb4af2369835d08dc872a4587d461e21f4c3a670a8ad6edd3ad",
+    "editor17.js": "943872298970731b869504fd6c959c5ade3b55c6e65c96256bfb8ec24e0eebf7",
+    "engine15.css": "dd2e01a11597d562212c6e71f1acc29157888e832cb5121a2cb950acf0eb80fd",
+    "engine15.js": "48bf8813616a733607f740a219e69bed6e622508e38228cdc22220b0857f9d38",
+    "enhancements.js": "a0f1f33b26bf683735abb150160026b43d9eeec3ee25f3398aefbfa0609ada6a",
+    "foundation-bridge.js": "942f4289100ad2970accf499eda13d85a6fc790faa6dee452206d8fe13f2e270",
+    "foundation.js": "9792671a360761b70c1f326afc636e639cb1837e60f5f1324dcae9699448fa75",
+    "graph.js": "1055897eb5c2128fdd708670f01c17b13c278ed4fc602ba9c1238673986574e6",
+    "graph14.js": "b95862542135a5a8a4867c08a1bcd2ea1a39ecf0be75823730c23387cc3644b3",
+    "icon.svg": "c827ad08f53a8868a177cd4a7eb2c07a074a872c4812e1185addd893fbd5762a",
+    "index.html": "e2e4df7c932264638326e5e4995b55d142c5a37ae06f1e2e6c7cd1a430fd3e81",
+    "interaction13.js": "8713a68fd24fd79a69491030e5c7eb13da06dc88f2182ad3695fc6598d098726",
+    "interface13.css": "69e74295fe743e54be12ebf272461a8973bf510bd3fa224f85bf0ff38cecda49",
+    "manifest.webmanifest": "e2b475e765ec4522a9e5a7a99f76da5fbb3d82b8e08eb80e62648f56acf34013",
+    "mathview13.js": "c6097a6149166a4e8ad983d07c55caeed0a2c9f99bf50189135a337e8b1301f9",
+    "offline-core.js": "d8591b10f62187a390c817ce19b43e99449d4d4a926792f3eeb77e11e460a1d3",
+    "parameters13.js": "9f6e415cd2f18f946c5bf8f4b8bcac03921c26e2373f7aba7fd765279e40e797",
+    "repair.html": "6cd869006ddb67e3c3d731b60682efb929029ccd50919559522abee908a32404",
+    "sw.js": "3f16003d2531a18db812e7d793869b99f77fb6bff998cfbee530a4f3d87b0615",
+    "symbolic15.py": "735101c6765fe85bfc63ffa395376b07b047b89bc4d4add4a0c34de030f841b5",
+    "ui11.css": "45b880738b0d77949f9b64958ec60ba4df448608b347b6cecb96d4e3efe1c3b3",
+    "ui11.js": "879ba7315aac396029b609e882fb861a9871dd55d1d16c43881595c8bf67081b",
+    "upgrade15.js": "d401742a9d26fcd253928b811d39d53a45d7b821d1c9ea29fe377bdbfc37c7e4"
+  },
+  "notes": "Complete runtime inventory is provided for verification; upload only patch files from incremental ZIP."
 }
