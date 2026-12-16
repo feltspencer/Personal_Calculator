@@ -1,2 +1,2 @@
-# Verification
-All JavaScript files passed node --check. Node assertions passed for fraction insertion, slot navigation, strict parsing and editable fraction/root placeholders. Browser and iPhone runtime tests not performed. Integral editing and full structural cursor navigation are not implemented.
+# 1.15 verification
+JavaScript syntax and archive integrity checked. Browser and iPhone runtime not verified. Existing numerical POI algorithm reused; no guarantee of all roots or intersections. Main editor supports fraction/root/power slots; calculus templates not implemented.

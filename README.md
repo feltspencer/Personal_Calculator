@@ -1,2 +1,2 @@
-# The Cow-culator 1.13
-Combined 1.12/1.13 update from 1.11. Extract patch into repository root and replace matching files; add apple-touch-icon.png. No deletions. Reload online to update cache. Function editor Symbols: a/b, power, root; tap slots or use Slot arrows. Existing storage and graph gestures unchanged.
+# The Cow-culator 1.15
+Direct patch from 1.13. Replace matching files; no deletions. Main calculator templates and Cartesian analysis list. Re-add home screen shortcut in Safari to refresh icon. Graph results are numerical estimates within visible bounds, not exhaustive.

@@ -1,6 +1,6 @@
 {
-  "release": "1.13",
-  "baseline": "1.11",
+  "release": "1.15",
+  "baseline": "1.13",
   "name": "The Cow-culator",
   "changed_or_added_files": [
     "README.md",
@@ -9,14 +9,9 @@
     "apple-touch-icon.png",
     "design-system.css",
     "design-system.js",
-    "editor.js",
-    "function-editor.css",
-    "function-editor.js",
-    "icon.svg",
+    "graph-interactions.js",
     "index.html",
     "interaction.js",
-    "manifest.webmanifest",
-    "mathview.js",
     "repair.html",
     "sw.js"
   ],

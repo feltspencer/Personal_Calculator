@@ -8,9 +8,10 @@ $('mathPreview').addEventListener('click',e=>{const n=e.target.closest('[data-st
 const initialDisplay=display;display=function(message){initialDisplay(message);renderPreview()};
 const initialInsert=insert;insert=function(token){const before=snapshot();initialInsert(token);if(expr!==before.text)pushCalc(before)};
 const initialAction=action;action=function(token){const before=snapshot();initialAction(token);if(expr!==before.text)pushCalc(before)};
-const initialEvaluate=evaluate;evaluate=function(){const before=snapshot();initialEvaluate();if(expr!==before.text)pushCalc(before)};
+const initialEvaluate=evaluate;evaluate=function(){const before=snapshot();if(/\(\s*\)/.test(expr)){note('Complete every empty math slot');return}initialEvaluate();if(expr!==before.text)pushCalc(before)};
 function restoreCalc(state){restoring=true;expr=state.text;window.CalcLabEditCursor?.setPosition?.(state.cursor);display();restoring=false}
 function undoCalc(reverse){const a=reverse?calcRedo:calcUndo,b=reverse?calcUndo:calcRedo;if(!a.length)return;const current=snapshot(),state=a.pop();b.push(current);restoreCalc(state)}
+for(const [label,token] of [['a/b','FRAC'],['xʸ','POWER'],['√','ROOT'],['◀ slot','PREV'],['slot ▶','NEXT']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',token);b.onclick=()=>insert(token);$('calcMathTools').append(b)}
 $('calcUndo').onclick=()=>undoCalc(false);$('calcRedo').onclick=()=>undoCalc(true);
 // Remember each function's complete expression and cursor, preserving current slot.
 const originalEdit=editFunction;editFunction=function(token){if(token==='UNDO'||token==='REDO'){const from=token==='UNDO'?fnUndo[selectedFunction]:fnRedo[selectedFunction],to=token==='UNDO'?fnRedo[selectedFunction]:fnUndo[selectedFunction];if(!from.length)return;to.push({text:functionStore[selectedFunction].expr,cursor:fnCursor});const n=from.pop();functionStore[selectedFunction].expr=n.text;fnCursor=n.cursor;saveFunctions();renderFunctionEditor();return}const f=functionStore[selectedFunction],prior={text:f.expr,cursor:fnCursor};originalEdit(token);if(prior.text!==f.expr){fnUndo[selectedFunction].push(prior);if(fnUndo[selectedFunction].length>90)fnUndo[selectedFunction].shift();fnRedo[selectedFunction].length=0}};
