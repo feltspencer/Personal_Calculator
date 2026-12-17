@@ -9,9 +9,10 @@ const result=(id,operation)=>{try{$(id).textContent=operation()}catch(e){$(id).t
 // Explicit opt-in computer algebra in a worker, avoiding long calculations on the UI thread.
 let casWorker=null,casSeq=0,casJobs=new Map();
 function requestCAS(payload){
+  if(window.CowCAS)return window.CowCAS.run(payload);
   if(!window.Worker) return Promise.reject(new Error('This browser does not support symbolic worker calculations.'));
   if(!casWorker){
-   casWorker=new Worker('./src/workers/cas.worker.js?v=2150');
+   casWorker=new Worker('./src/workers/cas.worker.js?v=2300');
    casWorker.onmessage=({data})=>{const job=casJobs.get(data.id);if(!job)return;clearTimeout(job.timer);casJobs.delete(data.id);job.resolve(data.response)};
    casWorker.onerror=(ev)=>{for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('SymPy worker failed to initialize.'))}casJobs.clear();casWorker.terminate();casWorker=null};
   }
@@ -20,7 +21,7 @@ function requestCAS(payload){
    casJobs.set(id,{resolve,reject,timer});casWorker.postMessage({id,payload});
   });
 }
-const casCancel=document.createElement('button');casCancel.textContent='CANCEL SYMBOLIC';casCancel.type='button';$('casRun').after(casCancel);casCancel.onclick=()=>{casWorker?.terminate();casWorker=null;for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('Symbolic calculation cancelled.'))}casJobs.clear()};
+const casCancel=document.createElement('button');casCancel.textContent='CANCEL SYMBOLIC';casCancel.type='button';$('casRun').after(casCancel);casCancel.onclick=()=>{window.CowCAS?.cancel();casWorker?.terminate();casWorker=null;for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('Symbolic calculation cancelled.'))}casJobs.clear()};
 $('casRun').onclick=async ()=>{
  const button=$('casRun'),status=$('casStatus'),out=$('casOutput'),mathBox=$('casMath');
  button.disabled=true;status.textContent='Initializing symbolic engine / calculating…';out.textContent='';mathBox.replaceChildren();
@@ -59,12 +60,12 @@ $('integrate').onclick=()=>integral('calcOutput');$('accurateIntegral').onclick=
 function derivative(id,order){launch(id,()=>runNumerical(id,{operation:'derivative',expression:$('calcFn').value,variable:$('variable').value,x:num('atX','Point'),order},r=>`Derivative order ${order} ≈ ${fmt(r)}\nNumerical estimate; not proof of differentiability.`))}
 $('deriveAt').onclick=()=>derivative('calcOutput',1);$('higherDerivative').onclick=()=>derivative('advancedCalcOutput',Number($('derivativeOrder').value));
 let odeSolution=null;
-function solveODE(id){launch(id,()=>{const system=$('odeUseSecond').checked,second=$('odeSecond').value.trim();if(system&&!second)throw Error('Enter a second equation.');
+function solveODE(id){odeSolution=null;launch(id,()=>{const system=$('odeUseSecond').checked,second=$('odeSecond').value.trim();if(system&&!second)throw Error('Enter a second equation.');
  const initial=system?[num('y0','Initial y'),num('odeZ0','Initial z')]:[num('y0','Initial y')];
  const rtol=num('odeTolerance','Relative tolerance'),atol=num('odeAbsTol','Absolute tolerance');
  const job={operation:'ode',expression:$('odeFn').value,second:system?second:null,initial,t0:num('t0','Initial t'),tEnd:num('tEnd','Final t'),threshold:$('odeEvent').value.trim()===''?null:num('odeEvent','Event threshold'),options:{rtol,atol,initialStep:num('step','Initial step'),maxSteps:20000,eventDirection:Number($('odeEventDir').value)}};
  runNumerical(id,job,r=>{odeSolution=r;plotODE(false);const last=r.points.at(-1);return `Method: Dormand–Prince RK45 (5/4)\nStatus: ${r.status}\nEnd: t=${fmt(last.t)}, state=[${last.y.map(fmt).join(', ')}]\nAccepted: ${r.accepted}; rejected: ${r.rejected}; derivative evaluations: ${r.evaluations}\nLocal error targets: rtol=${rtol}, atol=${atol}`+(r.event?`\nEvent near t=${fmt(r.event.t)} (approximate)`:'')+'\nNonstiff systems only. Numerical results are approximate.'});});}
-window.CowODE={points:()=>odeSolution?.points.map(p=>({t:p.t,y:[...p.y]}))||[]};
+window.CowODE={invalidate:()=>{odeSolution=null;if(['odeOutput','adaptiveOutput'].includes(activeOutput)){jobSequence++;activeOutput=null;CowNumeric.cancel('ODE setup changed.');}const canvas=$('odePlot');canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);},points:()=>odeSolution?.points.map(p=>({t:p.t,y:[...p.y]}))||[]};
 function plotODE(phase){
  if(!odeSolution)return;const canvas=$('odePlot'),ctx=canvas.getContext('2d');if(!ctx)return;
  const points=odeSolution.points;if(phase&&points[0].y.length<2)throw new C.MathError('ODE_INPUT','Phase portrait requires the two-state system option.');
@@ -102,7 +103,7 @@ $('offlineCheck').onclick=async ()=>{
  const cached=await Promise.all(manifest.assets.map(async u=>!!(cache&&await cache.match(new URL(u,location.href).href))));
  const mathURL=self.COW_MATH_LOCAL?`./vendor/math.min.js?v=${manifest.revision}`:self.COW_MATH_URL;
  const mathCached=!!(cache&&await cache.match(new URL(mathURL,location.href).href));
- out.textContent=`Release ${manifest.revision} · App files: ${cached.filter(Boolean).length}/${cached.length} cached\nMath.js: ${mathCached?'cached':'not cached'} (${self.COW_MATH_LOCAL?'local vendor':'CDN'})\nCurrent engine: ${window.CalcLabOfflineMath?'limited fallback':'Math.js'}\nSymPy/Pyodide: online on demand, not guaranteed offline.\nVerify by reopening in airplane mode.`;
+ out.textContent=`Release ${manifest.revision} · App files: ${cached.filter(Boolean).length}/${cached.length} cached\nMath.js: ${mathCached?'cached':'not cached'} (${self.COW_MATH_LOCAL?'local vendor':'CDN'})\nCurrent engine: ${window.CalcLabOfflineMath?'limited fallback':'Math.js'}\nSymPy/Pyodide: optional offline runtime; check Symbolic math in Settings.\nVerify by reopening in airplane mode.`;
  }catch(e){out.textContent=error(e)}
 };
 const version=$('foundationEngineStatus');if(version)version.textContent=(window.CalcLabOfflineMath?'BASIC ENGINE · offline fallback':'ADVANCED ENGINE · Math.js');

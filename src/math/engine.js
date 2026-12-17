@@ -4,7 +4,20 @@
 'use strict';
 class MathError extends Error {constructor(code,message){super(message);this.name='MathError';this.code=code}}
 const finite=(n,name)=>{if(!Number.isFinite(n))throw new MathError('NONFINITE',`${name} must be finite.`);return n};
-function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200000,maxDepth=24}={}){
+// Share a single evaluation budget across the original attempt and a finite-endpoint
+// smoothing retry. Do not retry arbitrary oscillation or interior discontinuity failures.
+function integrate(f,a,b,options={}){
+ const maxEvals=options.maxEvals??200000;let calls=0;
+ const bounded=x=>{if(++calls>maxEvals)throw new MathError('NO_CONVERGENCE','Integration evaluation limit exceeded.');return f(x)};
+ const done=r=>({...r,evaluations:calls});
+ try{return done(integrateAttempt(bounded,a,b,options));}catch(e){
+  if(!e.endpointDepth||!Number.isFinite(bounded(a))||!Number.isFinite(bounded(b)))throw e;
+  const width=b-a;
+  const smooth=t=>{if(t===0||t===1)return 0;const u=1-t,x=t<=.5?a+width*t*t*(3-2*t):b-width*u*u*(3-2*u);return bounded(x)*6*t*u*width;};
+  const r=integrateAttempt(smooth,0,1,options);return done({...r,method:'endpoint-smoothed '+r.method});
+ }
+}
+function integrateAttempt(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200000,maxDepth=24}={}){
  a=finite(a,'Lower bound');b=finite(b,'Upper bound');if(!(atol>0)||!(rtol>=0)||atol<1e-15)throw new MathError('TOLERANCE','Invalid integration tolerance.');
  if(a===b)return {value:0,error:0,evaluations:0,converged:true,method:'adaptive Simpson'};
  // Endpoint transformation for integrable singularities; verify by interior extrapolation.
@@ -37,7 +50,7 @@ function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200000,maxDepth=24}={}){
    const predicted=fx*2*(u-.5)*(u-1)-4*fmid*u*(u-1)+fy*2*u*(u-.5);
    if(Math.abs(z-predicted)*Math.abs(y-x)<=Math.max(budget*64,Math.abs(sl+sr)*1e-7)){totalError+=err;return sl+sr+(sl+sr-whole)/15}
  }
- if(depth>=maxDepth)throw new MathError('NO_CONVERGENCE','Integration did not meet requested tolerance; possible discontinuity or singularity.');
+ if(depth>=maxDepth){const e=new MathError('NO_CONVERGENCE','Integration did not meet requested tolerance; possible discontinuity or singularity.');e.endpointDepth=x===a||y===b;throw e;}
  return recur(x,center,fx,fl,fmid,sl,depth+1,budget/2)+recur(center,y,fmid,fr,fy,sr,depth+1,budget/2)}
  const integrated=cells.reduce((sum,c)=>sum+recur(c.x,c.y,c.fx,c.fmid,c.fy,c.whole,0,tolerance*c.fraction),0);
  return {value:integrated,error:totalError,evaluations:calls,converged:true,method:'partitioned adaptive Simpson'}

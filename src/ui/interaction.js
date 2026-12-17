@@ -48,5 +48,5 @@ function restoreMatrix(reverse){const from=reverse?matrixRedo:matrixUndo,to=reve
 $('matrixUndo').onclick=()=>restoreMatrix(false);$('matrixRedo').onclick=()=>restoreMatrix(true);
 $('matrixNextCell').onclick=()=>{const d=models[chosen],i=cell[0],j=cell[1];cell=j+1<d[0].length?[i,j+1]:[(i+1)%d.length,0];cellCursor=String(d[cell[0]][cell[1]]).length;drawGrid()};
 select('A');renderPreview();renderFunctionEditor();
-window.CalcLab13={matrix:()=>deep(),undoCalc:()=>undoCalc(false),redoCalc:()=>undoCalc(true),editMatrix,resize,select,preview:renderPreview};
+window.CalcLab13={replace:(n,values)=>{if(!['A','B'].includes(n)||!Array.isArray(values)||values.length<1||values.length>5||!Array.isArray(values[0])||values[0].length<1||values[0].length>5||values.some(r=>!Array.isArray(r)||r.length!==values[0].length||r.some(v=>!Number.isFinite(v))))throw Error('Only finite real 1–5 dimensional matrices can be stored.');record();models[n]=values.map(r=>r.map(String));select(n);},matrix:()=>deep(),undoCalc:()=>undoCalc(false),redoCalc:()=>undoCalc(true),editMatrix,resize,select,preview:renderPreview};
 })();

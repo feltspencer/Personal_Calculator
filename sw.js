@@ -1,6 +1,6 @@
 /* Cow-culator: release-scoped, cache-first app shell. Updates wait for old clients to close. */
 'use strict';
-const REV='2150', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
+const REV='2300', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
 const MATH='https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 const absolute=u=>new URL(u,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -20,8 +20,27 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const keys=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE).sort().reverse();
  await Promise.all(keys.slice(1).map(k=>caches.delete(k)));await self.clients.claim();
 })()));
+
+// Optional CAS cache is independent of app revision and uses a pinned runtime.
+const CAS_BASE=new URL('cas-runtime/',self.registration.scope).href;
+const CAS_CACHE='cow-cas-runtime-'+encodeURIComponent(self.registration.scope)+'-0.29.2';
+const CAS_CDN='https://cdn.jsdelivr.net/pyodide/v0.29.2/full/';
+async function casAsset(request){
+ const rest=request.url.slice(CAS_BASE.length),m=/^(online|offline)\/([A-Za-z0-9_.+-]+)$/.exec(rest);
+ if(!m||!(/^(pyodide(?:\.asm)?\.(?:js|wasm|mjs)|pyodide-lock\.json|python_stdlib\.zip)$/.test(m[2])||/^[A-Za-z0-9_.+-]+\.(?:whl|zip|metadata)$/.test(m[2])))return new Response('Unknown CAS asset',{status:404});
+ const [,mode,file]=m,key=CAS_BASE+'files/'+file,cache=await caches.open(CAS_CACHE),hit=await cache.match(key);
+ if(hit)return hit;
+ if(mode==='offline')return new Response('CAS runtime is not fully cached',{status:503});
+ try{const r=await fetch(CAS_CDN+file,{mode:'cors',cache:'no-store'});if(!r.ok)return new Response('CAS download failed',{status:r.status});
+ const mime=file.endsWith('.wasm')?'application/wasm':/\.(?:js|mjs)$/.test(file)?'application/javascript':file.endsWith('.json')?'application/json':r.headers.get('content-type')||'application/octet-stream';
+ // Use a same-origin response; the JS/WASM loader resolves subsequent resources relative to this path.
+ const response=new Response(await r.arrayBuffer(),{headers:{'Content-Type':mime}});await cache.put(key,response.clone());return response;
+ }catch(e){return new Response('CAS download/storage failed: '+String(e.message||e),{status:503});}
+}
+
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;
+ if(r.url.startsWith(CAS_BASE)){e.respondWith(casAsset(r));return;}
  const url=new URL(r.url);if(r.url!==MATH&&!r.url.startsWith(self.registration.scope))return;
  e.respondWith((async()=>{
  const cache=await caches.open(CACHE);

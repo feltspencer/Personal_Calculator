@@ -1,6 +1,12 @@
-# The Cow-culator 2.1.5
+# The Cow-culator 2.3.0 — release candidate
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
+
+## Current release
+
+Math is now a six-workspace hub: Symbolic, Equations, Matrices, Differential equations, Statistics, and Sequences & series. The numerical calculator, graph and table remain available. Fit/Reset replaces Fit/Standard. Math.js is bundled; no installer is necessary for GitHub Pages deployment. The full symbolic engine needs Pyodide/SymPy, which is not bundled. Open Settings → Symbolic math · offline runtime → INSTALL OFFLINE CAS while online, then VERIFY and test in airplane mode. Browser storage can be evicted. Basic local symbolic derivative and simplification remain available without that download.
+
+See TEST-REPORT-2.3.0.md for actual test results, implementation scope and deployment acceptance checks. This combined release implements the roadmap in one source tree rather than distributing seven separate versions. Live HTTP service-worker installation, Pyodide transport and physical iPhone/Safari testing remain unverified.
 
 ## Quick start on your Mac
 

@@ -4,6 +4,7 @@ test('reverse integral',()=>near(C.integrate(x=>x*x,1,0).value,-1/3));
 test('oscillation does not report 1',()=>{try{near(C.integrate(x=>Math.cos(131072*Math.PI*x),0,1).value,0,1e-5)}catch(e){if(e.code!=='NO_CONVERGENCE'&&e.code!=='RESOLUTION')throw e}});
 test('endpoint singularity',()=>near(C.integrate(x=>1/Math.sqrt(1-x),0,1).value,2,1e-5));
 test('smooth integral',()=>near(C.integrate(Math.sin,0,Math.PI).value,2));
+test('finite endpoint smoothing',()=>{near(C.integrate(Math.sqrt,0,1).value,2/3,1e-8);near(C.integrate(x=>Math.sqrt(1-x),1,0).value,-2/3,1e-8);near(C.integrate(x=>Math.sqrt(x*(1-x)),0,1).value,Math.PI/8,1e-8);near(C.integrate(x=>x**(1/3),0,1).value,.75,1e-8);assert.throws(()=>C.integrate(Math.sqrt,0,1,{maxEvals:30}));});
 test('cusp rejected',()=>assert.throws(()=>K.derivative(Math.abs,0)));
 test('smooth derivative',()=>near(K.derivative(x=>x*x,2),4));
 test('ODE exponential',()=>near(C.odeRK45((t,y)=>[y[0]],0,[1],1).points.at(-1).y[0],Math.E,1e-5));

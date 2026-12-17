@@ -1,3 +1,13 @@
+## 2.3.0 — Combined Math overhaul (release candidate)
+- 2.2.0: six-category Math hub, symbolic calculator and exact-result history, structured notation, operation dialogs and Fit/Reset.
+- 2.2.1: symbolic single equations, rearrangement, systems, polynomial and inequality solving; bracketed numerical root and existing numerical system solver.
+- 2.2.2: matrix operation overlays, REF/RREF, rank, eigenpairs, characteristic polynomial, LU/QR, diagonalization and vector operations.
+- 2.2.3: exact scalar ODEs, redesigned numerical RK45 workspace, direction fields and solution/phase data views.
+- 2.2.4: editable statistical lists, regression, probability distributions, inference and sampled data visualization.
+- 2.2.5: Taylor/Fourier series, sums/products and transforms through the restricted symbolic parser.
+- 2.3.0: optional cache-only CAS installation/verification, backup additions, numerical integration endpoint smoothing, mobile and landscape layout checks, and regression coverage. The full runtime is not bundled.
+- The milestones are feature groups in the combined release, not seven independently shipped builds. See TEST-REPORT-2.3.0.md for actual verification and scope limitations.
+
 ## 2.1.5 — Aesthetic consistency and touch editing
 - Match calculator, graph and table header button heights (34px or 30px on short portrait viewports), colors, corners, and gaps; remove unused calculator toolbar column.
 - Fit button switches to Standard after successful fitting; Standard restores −10 to 10 on both axes. Manual window changes reset the button to Fit. Failed fitting does not change its state.

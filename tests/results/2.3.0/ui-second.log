@@ -1,0 +1,34 @@
+PASS classic scripts, engineering ES modules and startup checks
+PASS five visible navigation icons, navigation and selected state
+PASS cursor insertion, undo, redo, multi-character tokens and invalidation after new edit
+PASS actual calculator button/action arithmetic
+PASS unique main keypad, direct RAD/DEG toggle, STO and ALPHA variable evaluation and persistence
+PASS numerical panel job/Ans contract and symbolic-only Math calculus interface
+PASS function editor undo/redo, save and shared evaluator
+PASS nth-root keypad template and MathML in both editors; color groups; DEL/CLEAR/undo
+PASS connected table and CSV data source
+PASS saved engineering variables and worksheet through UI
+PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers
+PASS modal layout, backdrop/Escape/cancel, transfer destinations and fraction editing without slot buttons
+PASS five viewport sizes, all five workspaces; all keypad keys and nested fraction notation visible without workspace scrolling
+PASS graph window overlay, invalid range rejection and exact apply
+PASS root analysis, result selection and exact tracing
+PASS graph function visibility overlay and dismissal
+PASS plot annotation and stale-result invalidation
+PASS plot viewport fit at five screen sizes
+PASS finite table range, paging, full CSV data and transactional invalid-range rejection
+PASS ASK mode, cell precision, manual row editing/removal, graph trace and persistence
+PASS table undefined values, polar and parametric coordinate columns
+PASS application-wide readonly input audit, dynamic fields, alphabetic custom pad, and cancel
+PASS table workspace and nested keypad at five viewport sizes
+PASS trace transfer preserves AUTO range and deduplicates ASK; table cell contrast and keypad palette; tools overlay
+PASS empty function selection remains usable and invalid graph transfer disabled
+PASS matching navigation, single Range button, full function selector, separate table visibility and direct editor
+PASS shared Cartesian/Polar modes and numeric keypad pi arithmetic, scientific notation, and invalid input rejection
+PASS contextual table Tools actions and automatic dismissal after column fitting
+PASS table trace-tool guidance and π-based graph window applied using the custom keypad
+PASS matched calculator, graph and table header control heights at five viewports
+PASS Fit/Reset toggle, standard bounds, manual zoom reset and failed fit
+PASS SPECIAL and edit colors, italic imaginary key, shifted reciprocal and factorial
+PASS real Chromium touch taps and drag cursor on raw expression and fraction preview
+PASS no uncaught JavaScript errors in isolated UI run

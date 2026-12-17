@@ -1,0 +1,11 @@
+PASS offline CAS requires controlled app shell
+PASS download followed by fresh cache-only worker before marking installed
+PASS initialized worker reused for offline calculations
+PASS mathematical errors do not clear offline status or retry on network
+PASS evicted cache recovered online with installed marker cleared
+PASS evicted offline cache fails clearly without network retry
+PASS explicit verification never falls back to network
+PASS incomplete install does not set installed marker
+PASS cancel terminates pending symbolic worker
+PASS remove deletes only matching scoped runtime cache
+10 CAS client lifecycle checks passed (fake worker responses)

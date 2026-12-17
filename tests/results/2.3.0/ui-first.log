@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/data/work230/Cow-culator-2.3.0/tests/ui-isolated.py", line 37, in <module>
+    assert not errors,errors
+           ^^^^^^^^^^
+AssertionError: ['ReferenceError: statRoot is not defined\n    at <anonymous>:124:556\n    at <anonymous>:151:3', "TypeError: Cannot read properties of null (reading 'addEventListener')\n    at bind (<anonymous>:8:27)\n    at <anonymous>:37:1"]

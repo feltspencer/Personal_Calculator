@@ -1,0 +1,26 @@
+PASS determinant, trace, rank
+PASS matrix addition and product
+PASS inverse and power
+PASS RREF rectangular augmented system
+PASS REF rank-deficient matrix
+PASS linear solve with residual
+PASS real eigenpairs with residuals
+PASS complex eigenpairs with residuals
+PASS characteristic polynomial
+PASS QR reconstruction and orthogonality
+PASS LU reconstruction
+PASS diagonalization
+PASS vectors and projection
+PASS singular and malformed inputs rejected
+PASS descriptive statistics
+PASS linear regression
+PASS polynomial regression
+PASS exponential and power regression
+PASS log regression and invalid design
+PASS normal distribution
+PASS binomial distribution
+PASS Poisson distribution
+PASS Student t and inference
+PASS combinations and permutations
+PASS local symbolic fallback and restriction
+25 Math milestone checks passed

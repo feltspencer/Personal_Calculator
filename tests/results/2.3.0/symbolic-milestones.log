@@ -1,0 +1,29 @@
+PASS expand (x+2)^3
+PASS factor structure
+PASS derivative 2x^3
+PASS simplify 0.1+0.2
+PASS substitute x^2+1
+PASS implicit x^2+y^2=1
+PASS derivative x^2
+PASS unsafe attribute
+PASS real roots
+PASS complex roots
+PASS denominator exclusion
+PASS linear system
+PASS nonlinear system
+PASS inequality
+PASS system excludes cancelled denominator
+PASS inequality excludes cancelled denominator
+PASS rearrange
+PASS first order IVP
+PASS second order IVP
+PASS general solution includes constant
+PASS sum n
+PASS sum 1/2^n
+PASS product n
+PASS Taylor polynomial
+PASS fourier_series cos(x)
+PASS sine_series sin(x)
+PASS cosine_series cos(x)
+PASS fourier exp(-pi*x^2)
+28 native symbolic checks passed

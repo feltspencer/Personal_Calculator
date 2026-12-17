@@ -12,7 +12,7 @@ function refreshMathSelectors(){
 }
 function updateMathSource(){const c=Number($('calcSelect').value);if(Number.isInteger(c)&&functionStore[c])$('calcFn').value=functionStore[c].expr;const o=$('odeSelect').value;if(o!=='custom'&&functionStore[Number(o)])$('odeFn').value=functionStore[Number(o)].expr.replace(/\bx\b/g,'t');else if(o==='custom'){$('odeFn').value=$('odeFn').dataset.custom||'t-y'}$('odeFn').readOnly=true;$('odeFn').dataset.cowEditable=String(o==='custom')}
 $('calcSelect').addEventListener('change',updateMathSource);$('odeSelect').addEventListener('change',updateMathSource);
-$('odeFn').addEventListener('input',()=>{$('odeFn').dataset.custom=$('odeFn').value});
+for(const event of ['input','change'])$('odeFn').addEventListener(event,()=>{if($('odeSelect').value==='custom')$('odeFn').dataset.custom=$('odeFn').value});
 const originalSave=saveFunctions;saveFunctions=function(){originalSave();refreshMathSelectors()};
 // Numerical analysis at the selected trace location.
 function activeSeries(){GraphUI.compile();const s=GraphUI.series.find(v=>v.index===Number($('activeFn').value));if(!s)throw Error('Select an enabled function');return s}

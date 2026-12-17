@@ -1,4 +1,4 @@
-"""Isolated real Chromium DOM/CSS regression. No HTTP navigation, real workers or SW.
+"""Isolated real Chromium DOM/CSS regression. Real Blob-based numerical workers; native SymPy bridge. No live HTTP, service worker or Pyodide transport.
 Local assets are inlined (ES modules become data imports) and localStorage is simulated.
 Run: python3 -m pip install playwright beautifulsoup4; playwright install chromium;
 then python3 tests/ui-isolated.py. Uses CHROMIUM env var if set.
@@ -83,11 +83,11 @@ with sync_playwright() as p:
     page.evaluate("action('CLEAR');insert('x^2')");key('SPECIAL');assert not set(page.locator('#cowCalcMenu button').all_text_contents())&{'sin','cos','tan','√','^'}
     page.get_by_role('button',name='∫ definite',exact=True).click();assert page.locator('#cowCalcExpression').input_value()=='x^2'
     # Browser UI contract tested with a deterministic worker response; actual worker code tested separately in VM.
-    page.evaluate("window.CowNumeric.run=async job=>{window.lastCalcJob=job;return {value:1/3,error:1e-12}}")
+    page.evaluate("window.realCowNumericRun=CowNumeric.run;window.CowNumeric.run=async job=>{window.lastCalcJob=job;return {value:1/3,error:1e-12}}")
     page.locator('#cowCalcRun').click();page.wait_for_function("Math.abs(ans-1/3)<1e-12")
     assert page.evaluate('lastCalcJob.operation')=='integrate';assert page.evaluate('JSON.parse(lastCalcJob.scopeJSON).x')==5
     page.locator('#cowCalcUse').click();assert page.evaluate('expr')=='Ans';assert abs(page.evaluate('ans')-1/3)<1e-12
-    page.evaluate("openPage('calculus')");assert not page.locator('#integrate').is_visible();assert not page.locator('#deriveAt').is_visible();assert page.locator('#derive').is_visible();assert page.locator('#casRun').is_visible()
+    page.evaluate("openPage('calculus')");assert not page.locator('#integrate').is_visible();assert not page.locator('#deriveAt').is_visible();assert not page.locator('#derive').is_visible();assert not page.locator('#casRun').is_visible();assert page.locator('#calculus .cow-symbolic-keypad').is_visible()
     print('PASS numerical panel job/Ans contract and symbolic-only Math calculus interface')
     page.evaluate("openPage('calculator')")
 
@@ -354,12 +354,12 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate("openPage('graph');GraphUI.setBounds({xmin:-10,xmax:10,ymin:-10,ymax:10});GraphUI.draw()")
     fit=page.locator('#graphFit');assert fit.inner_text()=='Fit'
-    fit.click();assert fit.inner_text()=='Standard' and fit.get_attribute('aria-pressed')=='true'
+    fit.click();assert fit.inner_text()=='Reset' and fit.get_attribute('aria-pressed')=='true'
     fit.click();assert fit.inner_text()=='Fit' and page.evaluate('GraphUI.readBounds()')=={'xmin':-10,'xmax':10,'ymin':-10,'ymax':10}
     fit.click();page.locator('#graphZoomIn').click();assert fit.inner_text()=='Fit'
     page.evaluate("functionStore.forEach(f=>f.enabled=false);GraphUI.draw()")
     fit.click();assert fit.inner_text()=='Fit'
-    print('PASS Fit/Standard toggle, standard bounds, manual zoom reset and failed fit')
+    print('PASS Fit/Reset toggle, standard bounds, manual zoom reset and failed fit')
     page.evaluate("openPage('calculator');action('CLEAR');action('4')")
     assert page.locator('#keydeck .special-key').evaluate("e=>getComputedStyle(e).backgroundColor")== 'rgb(39, 94, 116)'
     assert page.locator('#keydeck .imaginary-key').evaluate("e=>getComputedStyle(e).fontStyle")=='italic'
@@ -384,6 +384,121 @@ with sync_playwright() as p:
     node=page.locator('#mathPreview [data-start="6"]');b=node.bounding_box();page.touchscreen.tap(b['x']+b['width']*.65,b['y']+b['height']/2)
     assert page.evaluate('CalcLabEditCursor.position()')==8,page.evaluate('CalcLabEditCursor.position()')
     print('PASS real Chromium touch taps and drag cursor on raw expression and fraction preview')
+    # Real Chromium Worker transport over local blob assets. No HTTP or service worker.
+    page.evaluate("() => {CowNumeric.run=window.realCowNumericRun}")
+    worker_paths=['src/workers/numerical.worker.js','vendor/math-config.js','vendor/math.min.js','src/math/foundation.js','src/math/engine.js','src/math/core.js','src/math/offline-core.js']
+    worker_assets={Path(name).name:(root/name).read_text() for name in worker_paths}
+    page.evaluate(r'''assets=>{
+      const NativeWorker=window.Worker, urls={};
+      for(const [name,source] of Object.entries(assets))if(name!=='numerical.worker.js')urls[name]=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));
+      const bootstrap='const __assetURLs='+JSON.stringify(urls)+';const __nativeImport=importScripts.bind(self);self.importScripts=(...args)=>__nativeImport(...args.map(u=>{const name=u.split("?")[0].split("/").pop();if(!__assetURLs[name])throw Error("Unknown test asset "+name);return __assetURLs[name]}));\n';
+      const workerURL=URL.createObjectURL(new Blob([bootstrap,assets['numerical.worker.js']],{type:'application/javascript'}));
+      window.Worker=function(url,opts){return new NativeWorker(String(url).includes('numerical.worker.js')?workerURL:url,opts)};
+      window.Worker.prototype=NativeWorker.prototype;
+    }''',worker_assets)
+    page.evaluate("openPage('calculator');action('CLEAR');insert('sqrt(x)');action('SPECIAL')")
+    page.locator('#cowCalcMenu').get_by_role('button',name='∫ definite',exact=True).click()
+    page.evaluate("document.getElementById('cowCalcLower').value='0';document.getElementById('cowCalcUpper').value='1'")
+    page.locator('#cowCalcRun').click()
+    page.wait_for_function("!document.getElementById('cowCalcUse').disabled",timeout=15000)
+    assert abs(page.evaluate('ans')-2/3)<1e-8
+    page.locator('#cowCalcUse').click();assert page.evaluate('expr')=='Ans'
+    print('PASS real Chromium numerical worker integration through calculator overlay and Ans')
+    result=page.evaluate("""async()=>{const j={...CalcLabMath.snapshot(),full:false,operation:'integrate',expression:'x^2',variable:'x',a:0,b:1};return (await CowNumeric.run(j)).value}""")
+    assert abs(result-1/3)<1e-8
+    assert page.evaluate("""async()=>{const j={...CalcLabMath.snapshot(),operation:'integrate',expression:'cos(131072*pi*x)',a:0,b:1};const p=CowNumeric.run(j);CowNumeric.cancel();try{await p;return false}catch(e){return /cancelled/.test(e.message)}}""")
+    print('PASS actual browser numerical worker fallback and cancellation')
+    page.evaluate("openPage('ode')")
+    page.locator('#ode').get_by_role('button',name='Setup',exact=True).click()
+    page.locator('#odeSelect').select_option('custom')
+    page.evaluate("""()=>{for(const [id,val] of Object.entries({odeFn:'y',t0:'0',y0:'1',tEnd:'1',step:'0.05'})){const e=document.getElementById(id);e.value=val;e.dispatchEvent(new Event('change',{bubbles:true}));}const c=document.getElementById('odeUseSecond');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));}""")
+    assert page.locator('#odeFn').evaluate('e=>e.readOnly')
+    page.locator('#cowMathSheet').get_by_role('button',name='CLOSE',exact=True).click()
+    page.locator('#odeSolve').click();page.wait_for_function("CowODE.points().length>1",timeout=15000)
+    assert abs(page.evaluate('CowODE.points().at(-1).y[0]')-2.718281828)<1e-5
+    page.locator('#ode').get_by_role('button',name='TIME PLOT',exact=True).click();assert page.locator('#dataPlot').is_visible()
+    page.locator('#dataPlot').get_by_role('button',name='Table',exact=True).click();assert page.locator('#dataPlot table tbody tr').count()>0
+    print('PASS real Chromium numerical ODE worker, solution transfer and sampled-data table')
+    # New Math workflow checks. Native SymPy bridge stands in only for Pyodide transport.
+    import importlib.util,json
+    spec=importlib.util.spec_from_file_location('cow_cas',root/'src/workers/symbolic.py');cas=importlib.util.module_from_spec(spec);spec.loader.exec_module(cas)
+    page.expose_function('nativeCASForTest',lambda payload:json.loads(cas.calclab_eval(json.dumps(payload))))
+    page.evaluate("() => {CowCAS.run=async p=>{const r=await nativeCASForTest(p);if(!r.ok)throw Error(r.error);return r}}")
+    page.locator('#globalTabs button[data-root=math]').click()
+    assert page.locator('#math .cow-math-tile').count()==6
+    for label,target in [('Symbolic','calculus'),('Equations','equations'),('Matrices','matrix'),('Differential equations','ode'),('Statistics','statistics'),('Sequences & series','series')]:
+        page.locator('#math').get_by_role('button',name=label,exact=True).click()
+        assert page.locator('.workspace.active').get_attribute('id')==target
+        page.locator('#'+target).get_by_role('button',name='‹ MATH',exact=True).click()
+    print('PASS all six Math landing tiles and back navigation')
+    sheet=page.locator('#cowMathSheet')
+    def mbutton(name):return sheet.get_by_role('button',name=name,exact=True)
+    def close_math():mbutton('CLOSE').click()
+    page.locator('#math').get_by_role('button',name='Symbolic',exact=True).click()
+    page.evaluate("CowMathWorkspace.workbenches.calculus.setExpression('x^3')")
+    page.locator('#calculus').get_by_role('button',name='Calculus',exact=True).click()
+    mbutton('Derivative').click();assert sheet.get_by_label('Variable',exact=True).evaluate('e=>e.readOnly')
+    mbutton('Basic offline').click()
+    assert page.evaluate('CowMathWorkspace.workbenches.calculus.result().exact') in ['3 * x ^ 2','3 * x^2']
+    page.evaluate("CowMathWorkspace.workbenches.calculus.setExpression('x^2-5x+6')")
+    page.locator('#calculus').get_by_role('button',name='Algebra',exact=True).click();mbutton('Factor').click();mbutton('CALCULATE').click()
+    page.wait_for_function("CowMathWorkspace.workbenches.calculus.result()?.exact==='(x - 3)*(x - 2)'")
+    assert page.locator('#calculus .cow-symbolic-result math').count()>0
+    page.locator('#calculus').get_by_role('button',name='HISTORY',exact=True).click();assert '(x - 3)*(x - 2)' in sheet.inner_text();close_math()
+    page.locator('#calculus').get_by_role('button',name='USE RESULT…',exact=True).click();mbutton('Use as expression').click();assert page.evaluate('CowMathWorkspace.workbenches.calculus.source()')=='(x - 3)*(x - 2)'
+    print('PASS symbolic operation menus, local derivative, native-CAS bridge result, MathML, history and reuse')
+    # Closing a different operation must not relabel the previous exact result.
+    page.locator('#calculus').get_by_role('button',name='Algebra',exact=True).click();mbutton('Factor').click();mbutton('CALCULATE').click()
+    page.wait_for_function("CowMathWorkspace.workbenches.calculus.result()?.exact==='(x - 3)*(x - 2)'")
+    page.locator('#calculus').get_by_role('button',name='Calculus',exact=True).click();mbutton('Derivative').click();mbutton('CANCEL').click()
+    assert page.evaluate('CowMathWorkspace.workbenches.calculus.operation()')=='factor'
+    # Reserve a free shared slot in this isolated test; a transfer may never overwrite an occupied slot.
+    page.evaluate("functionStore[5].expr='';functionStore[5].enabled=false;saveFunctions()")
+    page.locator('#calculus').get_by_role('button',name='USE RESULT…',exact=True).click();mbutton('Graph').click()
+    assert page.locator('#graph').is_visible();assert page.evaluate("functionStore.some(f=>f.expr==='(x - 3)*(x - 2)'&&f.enabled)")
+    print('PASS cancelled symbolic operation retains previous result; actual Graph transfer uses a free function slot')
+
+    page.evaluate("openPage('equations');CowMathWorkspace.workbenches.equations.setExpression('x^2-4=0')")
+    page.locator('#equations').get_by_role('button',name='Solve',exact=True).click();mbutton('Single equation').click();mbutton('CALCULATE').click()
+    page.wait_for_function("CowMathWorkspace.workbenches.equations.result()?.solutions?.length===2")
+    assert set(page.evaluate('CowMathWorkspace.workbenches.equations.result().solutions'))=={'-2','2'}
+    print('PASS symbolic equation UI with native-CAS bridge')
+    page.evaluate("openPage('matrix')")
+    page.locator('#matrix').get_by_role('button',name='Operations',exact=True).click();mbutton('Determinant').click()
+    assert 'Determinant' in page.locator('#matOutput').inner_text();close_math()
+    page.locator('#matrix').get_by_role('button',name='Operations',exact=True).click();mbutton('Eigenvalues / vectors').click();assert 'eigenvectors' in sheet.inner_text();close_math()
+    print('PASS matrix operation overlay and eigenvector result')
+    page.evaluate("openPage('statistics')")
+    before=page.evaluate('CowMathWorkspace.stats().length')
+    page.locator('#statistics').get_by_role('button',name='ADD ROW',exact=True).click()
+    assert page.locator('#cowInputPad').is_visible()
+    page.locator('#cowInputKeys button').filter(has_text=re.compile('^7$')).click();page.locator('#cowInputPad [data-pad=DONE]').click()
+    assert page.evaluate('CowMathWorkspace.stats().length')==before+1 and page.evaluate('CowMathWorkspace.stats().at(-1)[0]')==7
+    page.locator('#statistics').get_by_role('button',name='Analyze',exact=True).click();mbutton('Summary L1').click();assert 'mean' in sheet.inner_text();close_math()
+    page.locator('#statistics').get_by_role('button',name='Tools',exact=True).click();mbutton('Histogram L1').click()
+    assert page.locator('#dataPlot').is_visible();assert page.evaluate('CowDataPlot.data().series[0].kind')=='bar'
+    page.locator('#dataPlot').get_by_role('button',name='Table',exact=True).click();assert page.locator('#dataPlot table tbody tr').count()>0
+    print('PASS statistics custom cell keypad, summary, histogram and sampled-data table')
+    page.evaluate("openPage('ode')")
+    page.locator('#ode').get_by_role('button',name='Direction field',exact=True).click();mbutton('PLOT FIELD').click()
+    assert page.locator('#dataPlot').is_visible();assert page.evaluate('CowDataPlot.data().segments.length')>0
+    page.evaluate("openPage('odeExact');CowMathWorkspace.workbenches.odeExact.setExpression('dy+2*y=0')")
+    page.locator('#odeExact').get_by_role('button',name='Exact ODE',exact=True).click();mbutton('Exact ODE').click();mbutton('CALCULATE').click()
+    page.wait_for_function("CowMathWorkspace.workbenches.odeExact.result()?.exact.includes('C1')")
+    print('PASS direction field and exact ODE workflow (native-CAS bridge)')
+    page.evaluate("openPage('series');CowMathWorkspace.workbenches.series.setExpression('sin(x)')")
+    page.locator('#series').get_by_role('button',name='Series',exact=True).click();mbutton('Taylor series').click();mbutton('CALCULATE').click()
+    page.wait_for_function("CowMathWorkspace.workbenches.series.result()?.exact.includes('O(')")
+    print('PASS Taylor series workflow (native-CAS bridge)')
+    for width,height in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
+        page.set_viewport_size({'width':width,'height':height})
+        for target in ['math','calculus','equations','matrix','ode','odeExact','statistics','series']:
+            page.evaluate('id=>openPage(id)',target)
+            result=page.locator('#'+target).evaluate("""e=>{const b=e.getBoundingClientRect();const children=[...e.children].filter(c=>{const s=getComputedStyle(c);return s.display!=='none'&&s.visibility!=='hidden'});return {h:e.clientHeight,scroll:e.scrollHeight,w:e.clientWidth,sw:e.scrollWidth,below:children.map(c=>[c.className,Math.round(c.getBoundingClientRect().bottom-b.bottom)]).filter(([_,v])=>v>3)}}""")
+            assert result['h']>0 and result['sw']<=result['w']+3 and not result['below'],(width,height,target,result)
+            if os.environ.get('COW_SCREENSHOTS') and width==390 and target in ('math','calculus','matrix','statistics','ode'):
+                folder=Path(os.environ['COW_SCREENSHOTS']);folder.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(folder/(target+'.png')))
+    print('PASS new Math workspaces visible, primary controls within viewport, and no horizontal workspace overflow at five sizes')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

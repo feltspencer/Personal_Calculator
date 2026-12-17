@@ -23,16 +23,16 @@ with sync_playwright() as pw:
     print('PASS startup / shared evaluator',flush=True)
     assert page.evaluate("CalcLabMath.evaluate('2+3*4').value")==14
     assert abs(page.evaluate("CalcLabMath.evaluate('sin(pi/2)').value")-1)<1e-10
-    page.evaluate("openPage('calculator');action('CLEAR');insert('x^2');action('SPECIAL');document.querySelector('#cowCalcMenu button:nth-child(2)').click();document.getElementById('cowCalcLower').value='0';document.getElementById('cowCalcUpper').value='1';document.getElementById('cowCalcRun').click()")
+    page.evaluate("openPage('calculator');action('CLEAR');insert('x^2');action('SPECIAL');[...document.querySelectorAll('#cowCalcMenu button')].find(b=>b.textContent==='∫ definite').click();document.getElementById('cowCalcLower').value='0';document.getElementById('cowCalcUpper').value='1';document.getElementById('cowCalcRun').click()")
     page.wait_for_function("document.getElementById('cowCalcMessage').textContent.includes('0.333333')",timeout=12000)
     print('PASS worker numerical integral',flush=True)
-    page.evaluate("action('SPECIAL');document.querySelector('#cowCalcMenu button:first-child').click();document.getElementById('cowCalcExpression').value='abs(x)';document.getElementById('cowCalcPoint').value='0';document.getElementById('cowCalcRun').click()")
+    page.evaluate("action('SPECIAL');[...document.querySelectorAll('#cowCalcMenu button')].find(b=>b.textContent==='d/dx at point').click();document.getElementById('cowCalcExpression').value='abs(x)';document.getElementById('cowCalcPoint').value='0';document.getElementById('cowCalcRun').click()")
     page.wait_for_function("document.getElementById('cowCalcMessage').textContent.includes('slopes disagree')",timeout=12000)
     print('PASS cusp rejection through UI',flush=True)
-    page.evaluate("openPage('ode');document.getElementById('odeFn').value='y';document.getElementById('y0').value='1';document.getElementById('t0').value='0';document.getElementById('tEnd').value='1';document.getElementById('odeSolve').click()")
+    page.evaluate("openPage('ode');document.getElementById('odeSelect').value='custom';document.getElementById('odeSelect').dispatchEvent(new Event('change'));document.getElementById('odeFn').value='y';document.getElementById('odeFn').dispatchEvent(new Event('input'));document.getElementById('y0').value='1';document.getElementById('t0').value='0';document.getElementById('tEnd').value='1';document.getElementById('odeSolve').click()")
     page.wait_for_function("document.getElementById('odeOutput').textContent.includes('2.71828')",timeout=12000)
     print('PASS worker ODE / plotting',flush=True)
-    page.evaluate("openPage('calculator');action('SPECIAL');document.querySelector('#cowCalcMenu button:nth-child(2)').click();document.getElementById('cowCalcExpression').value='cos(131072*pi*x)';document.getElementById('cowCalcRun').click();document.getElementById('cowCalcCancel').click()")
+    page.evaluate("openPage('calculator');action('SPECIAL');[...document.querySelectorAll('#cowCalcMenu button')].find(b=>b.textContent==='∫ definite').click();document.getElementById('cowCalcExpression').value='cos(131072*pi*x)';document.getElementById('cowCalcRun').click();document.getElementById('cowCalcCancel').click()")
     page.wait_for_function("document.getElementById('cowCalcMessage').textContent.includes('cancelled')")
     print('PASS cancel worker',flush=True)
     page.evaluate("localStorage.setItem('calclab-test-preserve','present')")
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     page.wait_for_function('typeof window.CalcLabMath!=="undefined"')
     assert page.evaluate("CalcLabMath.evaluate('6*7').value")==42
     assert page.evaluate("localStorage.getItem('calclab-test-preserve')")=='present'
-    page.evaluate("openPage('calculator');action('CLEAR');insert('x^2');action('SPECIAL');document.querySelector('#cowCalcMenu button:nth-child(2)').click();document.getElementById('cowCalcLower').value='0';document.getElementById('cowCalcUpper').value='1';document.getElementById('cowCalcRun').click()")
+    page.evaluate("openPage('calculator');action('CLEAR');insert('x^2');action('SPECIAL');[...document.querySelectorAll('#cowCalcMenu button')].find(b=>b.textContent==='∫ definite').click();document.getElementById('cowCalcLower').value='0';document.getElementById('cowCalcUpper').value='1';document.getElementById('cowCalcRun').click()")
     page.wait_for_function("document.getElementById('cowCalcMessage').textContent.includes('0.333333')",timeout=12000)
     print('PASS service worker offline reload / retained storage / offline numerical worker',flush=True)
     page.evaluate("document.getElementById('offlineCheck').click()")

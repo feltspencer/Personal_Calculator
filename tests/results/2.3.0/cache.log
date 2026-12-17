@@ -1,0 +1,14 @@
+PASS install caches every required release asset
+PASS activation preserves unrelated caches
+PASS offline navigation served from cache
+PASS all precached assets available with network off
+PASS cache-first versioned asset even when online
+PASS incomplete release install rejected without a partial cache
+PASS wrong-content asset rejected even with HTTP 200
+PASS online repair bypasses cached repair
+PASS optional CAS resources use separate scoped cache and correct WASM MIME
+PASS cache-only CAS hit/miss never fetches network
+PASS CAS proxy rejects unknown asset names
+PASS failed CAS downloads are not marked cached
+PASS app update preserves optional CAS runtime cache
+13 service-worker simulation tests passed (CAS resources are fixtures, not Pyodide)
