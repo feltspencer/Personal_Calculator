@@ -1,4 +1,4 @@
-/* The Cow-culator v1.27 — connected workflows and task-first touch controls.
+/* The Cow-culator v1.28 — connected workflows and task-first touch controls.
    Loads after the existing editors; preserves all original computation modules. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -12,33 +12,56 @@
  Algebra:[['x','x'],['x²','^2'],['xʸ','^'],['a/b','/'],['√','sqrt(']],
  Calculus:[['d/dx','calculus'],['∫','calculus'],['lim','calculus'],['Graph','graph'],['Table','table']],
  Engineering:[['π','pi'],['e','e'],['×10ⁿ','*10^'],['Units','engineering'],['Solve','engineering']]};
- const calc=$('calculator'), bar=node('details','cow-context'), contextHeading=node('summary','','More functions · Scientific'), selectRow=node('div','cow-context-picks'), keys=node('div','cow-context-keys');
+ const calc=$('calculator');
+ const bar=node('button','cow-functions-trigger','ƒ  More functions');bar.id='cowFunctionsTrigger';bar.type='button';
+ bar.setAttribute('aria-haspopup','dialog');bar.setAttribute('aria-controls','cowFunctionsDialog');
+ const sheet=node('dialog','cow-functions-sheet');sheet.id='cowFunctionsDialog';sheet.setAttribute('aria-label','More calculator functions');
+ const sheetHeader=node('div','cow-sheet-header'),sheetTitle=node('strong','','Functions'),close=button('✕',()=>sheet.close(),'cow-sheet-close');close.setAttribute('aria-label','Close function drawer');
+ sheetHeader.append(sheetTitle,close);
+ const selectRow=node('div','cow-context-picks'),keys=node('div','cow-context-keys'),hint=node('p','cow-function-hint','Choose a function to insert it at your cursor.');
  const contextStatus=node('span','sr-only');contextStatus.setAttribute('aria-live','polite');
+ sheet.append(sheetHeader,selectRow,keys,hint,contextStatus);document.body.append(sheet);
  let activeMode='Scientific';
- function drawModes(){contextHeading.textContent='More functions · '+activeMode;selectRow.replaceChildren();keys.replaceChildren();Object.keys(modes).forEach(k=>{const b=button(k,()=>{activeMode=k;drawModes()});b.classList.toggle('chosen',k===activeMode);b.setAttribute('aria-pressed',String(k===activeMode));selectRow.append(b)});
+ function drawModes(){selectRow.replaceChildren();keys.replaceChildren();Object.keys(modes).forEach(k=>{const b=button(k,()=>{activeMode=k;drawModes()});b.classList.toggle('chosen',k===activeMode);b.setAttribute('aria-pressed',String(k===activeMode));selectRow.append(b)});
   modes[activeMode].forEach(([label,token])=>keys.append(button(label,()=>{
+   sheet.close();
    if(['graph','table','calculus','engineering'].includes(token)){openPage(token);return;}
-   // Use the existing calculator edit pipeline (not direct DOM mutation).
    if(typeof window.CalcLabEditCursor?.insert==='function')window.CalcLabEditCursor.insert(token);
    else action(token==='pi'?'π':token==='e'?'e':token);
    contextStatus.textContent=label+' inserted';
   })));
  }
- bar.append(contextHeading,selectRow,keys,contextStatus);calc.querySelector('.lcd').before(bar);drawModes();
+ bar.addEventListener('click',()=>{drawModes();sheet.showModal();});
+ sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+ calc.querySelector('.lcd').before(bar);drawModes();
+ // SVG icons remain legible at iPhone scale; keyboard accessibility is preserved.
+ function setEditIcon(id,kind){const b=$(id);if(!b)return;const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(ns,'path');path.setAttribute('d',kind==='undo'?'M9 14 4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-2':'m15 14 5-5-5-5 M20 9H10a6 6 0 0 0 0 12h2');svg.append(path);b.replaceChildren(svg);b.title=kind==='undo'?'Undo last edit':'Redo last edit';}
+ setEditIcon('calcUndo','undo');setEditIcon('calcRedo','redo');
+ // Keep placeholder navigation only when an unfinished math template exists.
+ const mathTools=$('calcMathTools');
+ const updateTemplateTools=()=>{
+   const unfinished=/\(\s*\)/.test(expr);
+   mathTools.hidden=!unfinished;
+   [...mathTools.querySelectorAll('button')].forEach((b,i)=>{b.hidden=i<3});
+ };
+ const oldDisplayForTemplates=display;
+ display=function(...args){const r=oldDisplayForTemplates(...args);updateTemplateTools();return r};
+ updateTemplateTools();
  // v1.24: replace the original non-confirming transfer menu with deterministic
  // destination selection, source validation and actionable failure feedback.
  const oldTransfer=calc.querySelector('.transfer-tools');if(oldTransfer)oldTransfer.remove();
  const transfer=node('details','cow-transfer'),head=node('summary','', 'Use expression in…'),body=node('div','cow-transfer-body');
  const transferInfo=node('p','cow-transfer-status','Enter a function such as x² + 1, then choose a destination.');transferInfo.setAttribute('role','status');
  const choices=node('div','cow-transfer-choices');transfer.append(head,body);body.append(transferInfo,choices);
- calc.querySelector('.lcd').after(transfer);
+ sheet.append(transfer);
  const normalize=s=>s.replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').trim();
  function transferExpression(destination){
    const source=normalize(expr);
    if(!source)throw Error('Enter an expression before transferring.');
    const lint=window.CalcLab17?.lint?.(source);if(lint)throw Error(lint);
    if(source.length>240)throw Error('The expression exceeds the 240-character function limit.');
-   if(typeof window.CalcLabMath?.compile==='function')window.CalcLabMath.compile(source);
+   if(/\(\s*\)/.test(source))throw Error('Complete the mathematical placeholders before transferring.');
+   if(typeof window.math?.compile==='function')window.math.compile(source);
    if(destination==='calculus'){
     // Sharing with calculus follows the same saved-function path as graph/table.
    }
@@ -47,7 +70,7 @@
     functionStore[slot].expr=source;
    }
    functionStore[slot].enabled=true;saveFunctions();
-   if(destination==='graph'){openPage('graph');GraphUI?.compile?.();GraphUI?.draw?.();}
+   if(destination==='graph'){openPage('graph');if(typeof window.math?.compile==='function')GraphUI?.draw?.();}
    if(destination==='table'){openPage('table');$('tableGenerate')?.click();}
    if(destination==='calculus'){openPage('calculus');$('calcSelect').value=String(slot);updateMathSource();}
    if(page!==destination)throw Error('The destination could not be opened.');
@@ -55,7 +78,7 @@
    return `Sent to Y${slot+1} · ${destination.charAt(0).toUpperCase()+destination.slice(1)}`;
  }
  for(const [dest,name] of [['graph','Graph'],['table','Table'],['calculus','Calculus']])choices.append(button(name,()=>{
-  try{const status=transferExpression(dest);message(transferInfo,status);const target=$(dest==='graph'?'graphInfo':dest==='table'?'tableLegend':'calcOutput');if(target)target.textContent=status;}
+  try{const status=transferExpression(dest);sheet.close();message(transferInfo,status);const target=$(dest==='graph'?'graphInfo':dest==='table'?'tableLegend':'calcOutput');if(target)target.textContent=status;}
   catch(error){message(transferInfo,error.message,true);transfer.open=true;}
  }));
  // v1.25: interactive dimensional units picker, powered by the existing
@@ -119,10 +142,10 @@
  }
  // v1.26–1.27: preserve per-session view when switching between tabs, expose
  // version/connection diagnostics without injecting unrelated controls into workspaces.
- const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.27';footer.textContent='The Cow-culator · v1.27'}
- const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.22'))p.textContent=p.textContent.replace('v1.22','v1.27');
+ const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.28';footer.textContent='The Cow-culator · v1.28'}
+ const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.22'))p.textContent=p.textContent.replace('v1.22','v1.28');
    const diag=node('details','cow-diagnostics');diag.append(node('summary','','Application diagnostics'));
    const out=node('pre','cow-diag-output');diag.append(button('Check local assets',async()=>{const paths=['index.html','design-system.js','experience.js','engine.js','graph.js','sw.js'];const rows=[];for(const p of paths){try{const response=await fetch(p,{cache:'no-cache'});rows.push(`${p}: ${response.ok?'OK':'HTTP '+response.status}`)}catch(e){rows.push(`${p}: unavailable (${e.message})`)}}out.textContent=rows.join('\n')}),out);about.append(diag);
  }
- window.CowExperience={release:'1.27',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
+ window.CowExperience={release:'1.28',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
 })();
