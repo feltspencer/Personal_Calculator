@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "base": "1.22",
   "milestones": [
     "1.23",
@@ -8,10 +8,10 @@
     "1.30",
     "2.0"
   ],
-  "revision": "2100",
+  "revision": "2110",
   "distribution": "complete source tree",
   "mathjs": "13.2.0 bundled locally",
   "sympy": "on-demand Pyodide",
-  "verified": "See TEST-REPORT-2.1.0.md",
+  "verified": "See TEST-REPORT-2.1.1.md",
   "asset_manifest": "asset-manifest.json"
 }

@@ -13,4 +13,7 @@ near(run({operation:'derivative',expression:'x^3',variable:'x',x:2,order:1,scope
 near(run({operation:'integrate',expression:'x+y',variable:'y',a:0,b:1,scopeJSON:'{"x":5}'}).result.value,5.5);console.log('PASS other stored variables retained during numerical calculus');
 near(run({operation:'limit',expression:'sin(x)/x',x:0,side:'both'}).result,1,1e-5);console.log('PASS numerical limit');
 near(run({operation:'root',expression:'x^2-2',a:1,b:2}).result,Math.sqrt(2));assert.ok(run({operation:'root',expression:'1/x',a:-1,b:1}).error);console.log('PASS bracketed root and pole rejection');
-console.log('12 worker VM tests passed; browser transport not exercised');
+const rootInt=run({operation:'integrate',expression:'nthRoot(x,2)',a:1,b:4});assert.ok(rootInt.result,JSON.stringify(rootInt));near(rootInt.result.value,14/3,1e-5);console.log('PASS nth-root integration');
+near(run({operation:'derivative',expression:'nthRoot(x,3)',x:-8,order:1}).result,1/12);console.log('PASS negative odd root derivative');
+assert.ok(run({operation:'integrate',expression:'nthRoot(x,0)',a:1,b:2}).error);console.log('PASS invalid zero root degree rejected');
+console.log('15 worker VM tests passed; browser transport not exercised');

@@ -12,7 +12,7 @@ SYMBOLS={name:sp.Symbol(name,real=True) for name in ('x','y','t','a','b','s')}
 CONSTANTS={'pi':sp.pi,'e':sp.E,'E':sp.E}
 FUNCTIONS={'sin':sp.sin,'cos':sp.cos,'tan':sp.tan,'asin':sp.asin,
            'acos':sp.acos,'atan':sp.atan,'sinh':sp.sinh,'cosh':sp.cosh,
-           'tanh':sp.tanh,'sqrt':sp.sqrt,'exp':sp.exp,'log':sp.log,
+           'tanh':sp.tanh,'sqrt':sp.sqrt,'cbrt':lambda x:sp.real_root(x,3),'exp':sp.exp,'log':sp.log,
            'ln':sp.log,'abs':sp.Abs,'Abs':sp.Abs,'sign':sp.sign}
 
 class SafeMathError(Exception):
@@ -62,6 +62,12 @@ def safe_expression(source):
                 return left**right
             raise SafeMathError('Only +, -, *, /, and ^ are supported.')
         if isinstance(node,ast.Call):
+            if isinstance(node.func,ast.Name) and node.func.id=='nthRoot' and not node.keywords and len(node.args)==2:
+                x,y=(convert(arg,depth+1) for arg in node.args)
+                if y.is_zero or (x.is_zero and y.is_negative):raise SafeMathError('Undefined root.')
+                if y.is_number and (not y.is_real or abs(float(y))>100):raise SafeMathError('Root degree out of range.')
+                if x.is_negative and y.is_number and not (y.is_integer and y.is_odd):raise SafeMathError('Undefined real root.')
+                return sp.real_root(x,y) if y.is_integer and y.is_odd else sp.root(x,y)
             if not isinstance(node.func,ast.Name) or node.func.id not in FUNCTIONS or node.keywords or len(node.args)!=1:
                 raise SafeMathError('Unsupported function call.')
             return FUNCTIONS[node.func.id](convert(node.args[0],depth+1))

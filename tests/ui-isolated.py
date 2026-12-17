@@ -38,7 +38,7 @@ with sync_playwright() as p:
     assert 'Startup checks passed' in page.locator('#cowStartupStatus').text_content(), page.locator('#cowStartupStatus').text_content()
     print('PASS classic scripts, engineering ES modules and startup checks')
     assert page.locator('#globalTabs button svg').count()==5
-    assert page.locator('#calcUndo svg').count()==page.locator('#calcRedo svg').count()==1
+    assert page.locator('#calcUndo').inner_text()=='UNDO' and page.locator('#calcRedo').inner_text()=='REDO'
     assert page.locator('#calcUndo').is_disabled() and page.locator('#calcRedo').is_disabled()
     for target in ['graph','math','engineering','settings','calculator']:
         page.locator(f'#globalTabs button[data-root={target}]').click()
@@ -61,12 +61,12 @@ with sync_playwright() as p:
     def key(face):
         page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
     faces=page.locator('#keydeck .face').all_text_contents();assert len(faces)==len(set(faces))==40
-    assert not set(faces)&{'M','M+','M-','xʸ','sqrt'}
-    assert faces.count('√')==faces.count('^')==1
+    assert not set(faces)&{'M','M+','M-','^','sqrt'}
+    assert faces.count('√')==faces.count('xʸ')==1
     mode=page.evaluate('rad');key('RAD' if mode else 'DEG');assert page.evaluate('rad')!=mode;key('DEG' if mode else 'RAD');assert page.evaluate('rad')==mode
     page.evaluate("action('CLEAR');insert('3+2')");key('STO');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^x$')).click()
     assert page.evaluate('CowVariables.scope().x')==5
-    page.evaluate("action('CLEAR')");key('x');key('^');key('2');key('ENTER');assert page.evaluate('ans')==25
+    page.evaluate("action('CLEAR')");key('x');key('xʸ');key('2');key('ENTER');assert page.evaluate('ans')==25
     key('STO');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^A$')).click();assert page.evaluate('CowVariables.scope().A')==25
     page.evaluate("action('CLEAR')");key('ALPHA');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^A = 25$')).click();key('ENTER');assert page.evaluate('ans')==25
     assert page.evaluate("JSON.parse(localStorage.getItem('cow-variables-v1')).x")==5
@@ -83,9 +83,28 @@ with sync_playwright() as p:
     page.evaluate("openPage('calculator')")
 
     page.evaluate("openPage('functions');CalcLab17.edit(0);CalcLab17.key('CLEAR');CalcLab17.key('x');CalcLab17.key('^');CalcLab17.key('2');CalcLab17.key('UNDO');CalcLab17.key('REDO')")
-    assert page.evaluate('CalcLab17.draft()')=='x^2';assert page.evaluate('CalcLab17.commit()')
+    assert page.evaluate('CalcLab17.draft()')=='x^2', (page.evaluate('CalcLab17.draft()'),errors);assert page.evaluate('CalcLab17.commit()')
     assert page.evaluate("CalcLabMath.evaluate('f(3)').value")==9
     print('PASS function editor undo/redo, save and shared evaluator')
+    page.evaluate("openPage('calculator');action('CLEAR')")
+    key('2ND');key('ʸ√x');assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['nthRoot(,)',8]
+    assert page.locator('#mathPreview mroot').count()==1
+    key('8');key('1');page.locator('#editRight').click();key('4');key('ENTER');assert abs(page.evaluate('ans')-3)<1e-12
+    assert page.locator('#mathPreview mroot').count()==1
+    page.evaluate("openPage('functions');CalcLab17.edit(2)")
+    page.locator('#cl17Clear').click();page.locator('[data-cl17-layer=functions]').click()
+    assert page.locator('.cl17-trig').count()==page.locator('.cl17-inverse').count()==page.locator('.cl17-hyperbolic').count()==3
+    page.locator('#cl17Keys [data-key=NTHROOT]').click();assert page.evaluate('CalcLab17.draft()')=='nthRoot(,)'
+    assert page.locator('#cl17Math mroot').count()==1
+    page.locator('[data-cl17-layer=numbers]').click();page.locator('#cl17Keys [data-key="8"]').click();page.locator('#cl17Keys [data-key="1"]').click();page.locator('[data-cl17-command="▶"]').click();page.locator('#cl17Keys [data-key="4"]').click()
+    assert page.evaluate('CalcLab17.draft()')=='nthRoot(81,4)'
+    page.locator('[data-cl17-command=DEL]').click();assert page.evaluate('CalcLab17.draft()')=='nthRoot(81,)'
+    page.locator('[data-cl17-command=UNDO]').click();assert page.evaluate('CalcLab17.draft()')=='nthRoot(81,4)'
+    page.locator('#cl17Clear').click();assert page.evaluate('CalcLab17.draft()')==''
+    page.locator('[data-cl17-command=UNDO]').click();assert page.evaluate('CalcLab17.draft()')=='nthRoot(81,4)'
+    assert page.evaluate('CalcLab17.commit()');assert page.evaluate("CalcLabMath.evaluate('h(3)').value")==3
+    page.evaluate("functionStore[2].enabled=false;saveFunctions()")
+    print('PASS nth-root keypad template and MathML in both editors; color groups; DEL/CLEAR/undo')
     page.evaluate("openPage('table');document.getElementById('tableStart').value='2';document.getElementById('tableStep').value='1';generateTable()")
     assert page.locator('#tableOutput tbody tr').count()==15
     assert page.evaluate('CowTable.rows()[1][1]')==4

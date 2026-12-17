@@ -9,7 +9,7 @@
   const defaultBounds = {xmin:-10,xmax:10,ymin:-10,ymax:10};
   const boundsKeys = Object.keys(defaultBounds);
   const make = (tag, cls, text) => {const e = document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-  const button = (text, handler) => {const b=make('button','',text);b.type='button';b.onclick=handler;return b;};
+  const button = (text, handler) => {const b=make('button','',text);b.type='button';b.onclick=handler;if(['Apply window','Go to value','Calculate and show'].includes(text))b.classList.add('plot-primary');return b;};
   const group = (...nodes) => {const r=make('div','plot-tool-row');r.append(...nodes);return r;};
   const label = (text,node) => {const l=make('label','',text);l.append(node);return l;};
   const oldOptions = root.querySelector('.compact-options');
@@ -71,7 +71,7 @@
   const analysis=panel('Analyze');
   analysis.append(oldOptions.querySelector('.graphselectors'),$('graphAnalysis'),button('Slope / integral…',()=>show('Graph calculus')),$('graphPointSummary'));
   const kind=$('graphAnalysisType');kind.options[0].textContent='All points on active curve';kind.add(new Option('Y-intercept','y-intercept'));
-  $('graphAnalyze').textContent='Find points in window';
+  $('graphAnalyze').textContent='Find points in window';$('graphAnalyze').classList.add('plot-primary');
   const compareLabel=$('compareFn').closest('label');
   function updateAnalysisUI(){compareLabel.hidden=kind.value!=='intersect';}
   kind.addEventListener('change',updateAnalysisUI);
@@ -123,7 +123,7 @@
   });calcRun.id='graphCalcRun';
   function updateCalcFields(){const area=calcMode.value==='integrate';atLabel.hidden=area;loLabel.hidden=hiLabel.hidden=!area;calcRun.disabled=controller.mode()!=='cartesian';if(calcRun.disabled)calcStatus.textContent='Switch to Cartesian mode for graph calculus.';}
   calcMode.onchange=updateCalcFields;
-  calculus.append(label('Operation on active curve',calcMode),atLabel,loLabel,hiLabel,group(calcRun,button('Clear overlay',()=>{G.annotation=null;G.draw();dismiss();})),calcStatus,make('p','hint','Slope uses the local numerical derivative. The signed integral is estimated by the same engine as the main calculator; shaded portions below the axis contribute negatively.'),button('← Analyze',()=>show('Analyze')));
+  calculus.append(label('Operation on active curve',calcMode),atLabel,loLabel,hiLabel,group(button('Clear overlay',()=>{G.annotation=null;G.draw();dismiss();}),calcRun),calcStatus,make('p','hint','Slope uses the local numerical derivative. The signed integral is estimated by the same engine as the main calculator; shaded portions below the axis contribute negatively.'),button('← Analyze',()=>show('Analyze')));
 
   // Plot remains visible. The primary controls use two short rows rather than nested options.
   const nav=group(button('Functions',()=>show('Functions')),button('Table',()=>openPage('table')),button('Window',()=>show('Window')),button('Analyze',()=>show('Analyze')));nav.classList.add('plot-nav');

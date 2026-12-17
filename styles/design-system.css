@@ -218,3 +218,11 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 #functions .cl17-edit-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 #functions .cl17-math{max-height:none;overflow-x:auto;overflow-y:visible;flex:none}
 #functions .cl17-math math{max-width:none}
+/* 2.1.1: text editing controls are explicit and consistent. */
+#calcUndo,#calcRedo{font-size:clamp(9px,2.7vw,12px);font-weight:800}
+#keydeck .key[aria-label="CLEAR"],#keydeck .key[aria-label="DEL"]{background:#76533e;color:#fff}
+#functions .cl17-edit-actions{grid-template-columns:repeat(6,minmax(0,1fr))}
+#cowCalcMenu .cow-menu-section{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;color:#c3d3dc;padding:5px 1px 0;border-top:1px solid #ffffff20}
+#cowCalcMenu button.cow-hyperbolic{background:#345b49;color:#fff}
+#cowCalcRun,#cowCalcUse:not(:disabled){background:#d7b371;color:#17232a;font-weight:800}
+#matrixKeypad button[data-value="CLEAR"],#matrixKeypad button[data-value="DEL"],#parameterKeypad button[data-param-key="CLEAR"],#parameterKeypad button[data-param-key="DEL"]{background:#76533e;color:#fff}

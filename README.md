@@ -1,4 +1,4 @@
-# The Cow-culator 2.1.0
+# The Cow-culator 2.1.1
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -83,3 +83,6 @@ SPECIAL, STO and ALPHA are modal dialogs; tap outside, use CLOSE or press Escape
 
 ## 2.1.0 plot-first graphing
 Graph opens directly on the plot. Functions toggles six shared curves and opens the existing editor; Window applies exact bounds, standard and equal axes; Analyze searches approximate visible roots, intersections, extrema and intercepts, with slope and signed integral overlays. Tap a curve to trace, drag to pan, pinch to zoom, or use Go to for exact coordinates and trace-to-table. Settings contains Cartesian/polar/parametric mode, range, snap and shading. Parameters opens live sliders. Window and trace preferences persist. Graph calculus uses the numerical worker. See TEST-REPORT-2.1.0.md.
+
+## 2.1.1 control consistency
+Use UNDO and REDO for history, DEL for one character and CLEAR for the current expression or cell. The function editor keeps these controls in a fixed strip above the tabs. General powers use the xʸ key (stored as ^). The shifted ʸ√x key inserts nthRoot(,) with the cursor in the radicand; enter the radicand, move right over the comma, then enter the degree. In the function editor, the same key is on FUNCTIONS. Legacy cbrt expressions are retained. See TEST-REPORT-2.1.1.md.

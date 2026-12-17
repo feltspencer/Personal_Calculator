@@ -61,3 +61,13 @@
 #functions .cl17-edit-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #functions .cl17-edit-actions button{font-size:clamp(10px,2.8vw,14px);padding-inline:2px}
 #functions .cl17-view{overflow-y:auto;min-height:0}
+/* 2.1.1: fixed editing strip, visible text actions, and function families. */
+#functions .cl17-edit-actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#functions .cl17-edit-actions button{font-size:clamp(9px,2.7vw,12px);min-width:0;padding:3px 1px}
+#functions .cl17-edit-actions button:disabled{opacity:.45}
+#functions #cl17Clear,#functions [data-cl17-command="DEL"]{background:#76533e;color:#fff}
+#functions .cl17-editor-footer{grid-template-columns:1fr}
+#functions .cl17-key.cl17-trig{background:linear-gradient(#3e778a,#275264);color:#fff}
+#functions .cl17-key.cl17-inverse{background:linear-gradient(#796396,#574473);color:#fff}
+#functions .cl17-key.cl17-hyperbolic{background:linear-gradient(#50816a,#345b49);color:#fff}
+#functions .cl17-keys{grid-template-rows:repeat(4,minmax(40px,1fr));min-height:176px;max-height:320px;align-content:start;grid-auto-rows:minmax(40px,1fr)}

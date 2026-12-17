@@ -19,8 +19,7 @@ const root=document.createElement('div');root.id='cl17Root';root.innerHTML=`
   </div>
   <div id="cl17Notice" class="cl17-notice" role="status" aria-live="polite">Use the keypad to enter a function.</div>
   <div class="cl17-edit-actions" role="group" aria-label="Editing commands">
-   <button data-cl17-command="UNDO" type="button">↶ Undo</button>
-   <button data-cl17-command="REDO" type="button">↷ Redo</button>
+   <button data-cl17-command="◀" type="button" aria-label="Move cursor left">◀</button><button data-cl17-command="▶" type="button" aria-label="Move cursor right">▶</button><button data-cl17-command="UNDO" type="button" aria-label="Undo">UNDO</button><button data-cl17-command="REDO" type="button" aria-label="Redo">REDO</button><button id="cl17Clear" type="button">CLEAR</button><button data-cl17-command="DEL" type="button" aria-label="Delete previous character">DEL</button>
   </div>
   <div class="cl17-layers" role="tablist" aria-label="Keyboard layout">
    <button data-cl17-layer="numbers" type="button" role="tab">NUMBERS</button>
@@ -28,7 +27,7 @@ const root=document.createElement('div');root.id='cl17Root';root.innerHTML=`
    <button data-cl17-layer="symbols" type="button" role="tab">SYMBOLS</button>
   </div>
   <div id="cl17Keys" class="cl17-keys" aria-label="Function keyboard"></div>
-  <div class="cl17-editor-footer"><button id="cl17Clear" type="button">CLEAR</button><button id="cl17Save" type="button" class="cl17-primary">DONE · SAVE</button></div>
+  <div class="cl17-editor-footer"><button id="cl17Save" type="button" class="cl17-primary">DONE · SAVE</button></div>
  </section>
  <section id="cl17Extras" class="cl17-view cl17-extras" hidden aria-label="Function parameters and tools">
   <div class="cl17-heading"><div><strong>Function tools</strong><small>Shared parameters and saved-function evaluation</small></div><button id="cl17ToolsReturn" type="button" class="cl17-head-action">← BACK</button></div>
@@ -43,22 +42,22 @@ const colors=['#195ca8','#b63d2b','#237b4b','#7040ad','#a46208','#0a7888'];
 const names=['f(x)','g(x)','h(x)','Y₄(x)','Y₅(x)','Y₆(x)'];
 const labels=['Y₁','Y₂','Y₃','Y₄','Y₅','Y₆'];
 let view='library',slot=0,draft='',cursor=0,layer='numbers',undo=[],redo=[];
-const common=[['⌫','DEL','edit'],['◀','◀','nav'],['▶','▶','nav']];
+const common=[];
 const layouts={
  numbers:[['7','7','num'],['8','8','num'],['9','9','num'],['÷','/','op'],['(','(','op'],
  ['4','4','num'],['5','5','num'],['6','6','num'],['×','*','op'],[')',')','op'],
  ['1','1','num'],['2','2','num'],['3','3','num'],['−','-','op'],['xʸ','^','op'],
  ['0','0','num'],['.','.','num'],['x','x','var'],['+','+','op'],[',',',','op']],
- functions:[['sin','sin(','func'],['cos','cos(','func'],['tan','tan(','func'],['log₁₀','log10(','func'],['ln','log(','func'],
- ['asin','asin(','func'],['acos','acos(','func'],['atan','atan(','func'],['√','sqrt(','func'],['abs','abs(','func'],
- ['exp','exp(','func'],['f(','f(','func'],['g(','g(','func'],['h(','h(','func'],['!','!','op'],
- ['sinh','sinh(','func'],['cosh','cosh(','func'],['tanh','tanh(','func'],['floor','floor(','func'],['ceil','ceil(','func']],
- symbols:[['a/b','FRAC','op'],['³√','cbrt(','func'],['1/x','1/(','func'],['π','pi','var'],['e','e','var'],
+ functions:[['sin','sin(','trig'],['cos','cos(','trig'],['tan','tan(','trig'],['log₁₀','log10(','func'],['ln','log(','func'],
+ ['asin','asin(','inverse'],['acos','acos(','inverse'],['atan','atan(','inverse'],['exp','exp(','func'],['abs','abs(','func'],
+ ['sinh','sinh(','hyperbolic'],['cosh','cosh(','hyperbolic'],['tanh','tanh(','hyperbolic'],['floor','floor(','func'],['ceil','ceil(','func'],
+ ['√','sqrt(','op'],['ʸ√x','NTHROOT','op'],['f(','f(','var'],['g(','g(','var'],['h(','h(','var']],
+ symbols:[['a/b','FRAC','op'],['1/x','1/(','op'],['!','!','op'],['π','pi','var'],['e','e','var'],
  ['t','t','var'],['y','y','var'],['a','a','var'],['b','b','var'],['|','|','op'],['i','i','var'],['Ans','Ans','var']]
 };
 function show(next){view=next;for(const [name,id] of [['library','cl17Library'],['edit','cl17Editor'],['extras','cl17Extras']])$(id).hidden=name!==next;
  section.dataset.cl17View=next;}
-function lint(v){if(/\(\s*\)/.test(v))return'Complete every empty math slot.';
+function lint(v){if(/\(\s*(?:,|\))|,\s*(?:,|\))/.test(v))return'Complete every empty math slot.';
  if(!v.trim())return'Enter an expression before saving.';
  if(v.length>240)return'Expression is too long (maximum 240 characters).';
  let level=0;for(const char of v){if(char==='(')level++;if(char===')'&&--level<0)return'Extra closing parenthesis.';}
@@ -81,6 +80,7 @@ function showLibrary(){const host=$('cl17List');host.replaceChildren();functionS
  edit.append(swatch,info,arrow);edit.onclick=()=>beginEdit(i);row.append(toggle,edit);host.append(row);
  });show('library');}
 function render(){const display=$('cl17Text');display.replaceChildren();
+ $('cl17Editor').querySelector('[data-cl17-command=UNDO]').disabled=!undo.length;$('cl17Editor').querySelector('[data-cl17-command=REDO]').disabled=!redo.length;
  if(!draft){const placeholder=document.createElement('span');placeholder.className='cl17-placeholder';placeholder.textContent='Enter an expression';display.append(placeholder)}
  else for(let i=0;i<draft.length;i++){
   if(i===cursor){const caret=document.createElement('span');caret.className='cl17-caret';caret.setAttribute('aria-hidden','true');display.append(caret)}

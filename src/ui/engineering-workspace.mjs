@@ -1,5 +1,5 @@
-import {validName,numbers,vector,complex,polar,phasor,bode,nonlinear,uncertainty,worksheet,csv,finite} from '../math/engineering.mjs?v=2100';
-import {snapshot,restore} from '../storage/backup.mjs?v=2100';
+import {validName,numbers,vector,complex,polar,phasor,bode,nonlinear,uncertainty,worksheet,csv,finite} from '../math/engineering.mjs?v=2110';
+import {snapshot,restore} from '../storage/backup.mjs?v=2110';
 const $=id=>document.getElementById(id),mathAPI=()=>window.CalcLabMath,fmt=v=>typeof v==='number'?Number(v.toPrecision(10)).toString():String(v),render=v=>window.CalcFoundation.formatValue(v,mathAPI().config(),window.math),json=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const VKEY='cow-variables-v1',WKEY='cow-worksheets-v1';let variables=json(VKEY,{});if(!variables||Array.isArray(variables)||typeof variables!=='object')variables={};variables=Object.fromEntries(Object.entries(variables).filter(([k,v])=>(validName(k)||/^(?:[A-Z]|[xyt])$/.test(k))&&typeof v==='number'&&Number.isFinite(v)));function setVariable(name,value){if(!(validName(name)||/^(?:[A-Z]|[xyt])$/.test(name)))throw Error('Use A–Z, x, y, t or v_name.');finite(value);if(Object.keys(variables).length>=100&&!(name in variables))throw Error('Maximum 100 variables.');const next={...variables,[name]:value};save(VKEY,next);variables=next;varList();return value}
 window.CowVariables={scope:()=>({...variables}),set:setVariable};

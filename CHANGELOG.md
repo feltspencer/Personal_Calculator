@@ -1,3 +1,10 @@
+## 2.1.1 — Button consistency
+- Unified visible UNDO/REDO text, CLEAR/DEL naming and destructive-edit colors.
+- Function editor: fixed edit strip, trig families in aligned color-coded rows, grouped roots and saved functions.
+- General xʸ key and nth-root radical template; MathML, real numerical fallback and symbolic parser support. Existing expressions retain their syntax.
+- Grouped SPECIAL menu; graph action emphasis and calculation action order.
+- Preserved graphing workflow and bundled Math.js.
+
 ## 2.1.0 — Plot-first graph workspace
 - Full-height plot with compact controls, modal function list, exact window, analysis, settings and trace tools.
 - Six curve selectors, direct touch tracing and panning, pinch zoom, persisted window, and live parameters.

@@ -1,0 +1,14 @@
+PASS differentiate
+PASS indefinite integral
+PASS definite integral
+PASS Laplace transform
+PASS inverse Laplace transform
+PASS partial fraction decomposition
+PASS two-sided limit disagreement
+PASS unsafe expression rejected
+PASS fourth root
+PASS negative odd root
+PASS negative root degree
+PASS zero degree rejected
+PASS negative even root rejected
+13 tests passed (native Python/SymPy, not Pyodide browser runtime)

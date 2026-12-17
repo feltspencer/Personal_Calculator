@@ -3,7 +3,7 @@
 'use strict';
 const VERSION=1,ALIASES={f:0,g:1,h:2};
 for(let i=1;i<=6;i++)ALIASES['Y'+i]=i-1;
-const BUILTINS=new Set(['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sqrt','cbrt','log','ln','log10','exp','abs','floor','ceil','round','min','max','mod','re','im','arg','conj','complex','unit','det','inv','transpose','sum','mean','factorial','pi','e','i','Ans','M','x','y','z','t']);
+const BUILTINS=new Set(['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sqrt','cbrt','nthRoot','log','ln','log10','exp','abs','floor','ceil','round','min','max','mod','re','im','arg','conj','complex','unit','det','inv','transpose','sum','mean','factorial','pi','e','i','Ans','M','x','y','z','t']);
 const BLOCKED=new Set(['import','createUnit','evaluate','parse','compile','simplify','derivative','reviver','constructor','prototype','__proto__','matrixFromFunction','map','forEach','filter','apply','subset','index','random','pickRandom','range','ones','zeros','identity','help','config','chain','parser','resolve','typed']);
 class CalcError extends Error{constructor(code,message,context={}){super(message);this.name='CalcError';this.code=code;this.context=context}}
 function normalize(input){return String(input).replace(/[π]/g,'pi').replace(/[×]/g,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/\bln\s*\(/g,'log(').trim()}
