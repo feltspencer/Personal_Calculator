@@ -1,2 +1,3 @@
-# The Cow-culator v1.17
-Direct patch from v1.15. Replace matching files in GitHub. No deletions or renames. Engineering now includes linear systems, quadratic roots and engineering notation. Existing units, calculus and graph tools retained.
+The Cow-culator v1.19
+Upgrade from v1.17: replace matching files; no removals.
+Numerical correctness fixes and partial engine consolidation. Saved storage keys unchanged.

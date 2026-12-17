@@ -1,18 +1,20 @@
 {
-  "release": "1.17",
-  "baseline": "1.15",
+  "release": "1.19",
+  "baseline": "1.17",
   "name": "The Cow-culator",
   "changed_or_added_files": [
     "README.md",
     "RELEASE-MANIFEST.json",
     "TEST-REPORT.md",
-    "design-system.css",
+    "core.js",
     "design-system.js",
-    "engine-integration.js",
     "engine.js",
+    "enhancements.js",
     "index.html",
+    "offline-core.js",
     "repair.html",
-    "sw.js"
+    "sw.js",
+    "symbolic.py"
   ],
   "removed_files": []
 }

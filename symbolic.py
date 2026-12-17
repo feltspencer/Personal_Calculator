@@ -107,7 +107,7 @@ def calclab_eval(payload_json):
             if side=='both':
                 l=sp.limit(expr,x,endpoint,dir='-')
                 r=sp.limit(expr,x,endpoint,dir='+')
-                if sp.simplify(l-r)!=0:
+                if l != r and sp.simplify(l-r)!=0:
                     return json.dumps({'ok':True,'status':'does-not-exist','exact':f'left: {l}; right: {r}',
                                        'latex':f'\\lim_{{{var}\\to {sp.latex(endpoint)}^-}}={sp.latex(l)},\\quad \\lim_{{{var}\\to {sp.latex(endpoint)}^+}}={sp.latex(r)}',
                                        'approximate':None,'warning':'Two-sided limit does not exist.'})

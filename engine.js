@@ -4,15 +4,23 @@
 'use strict';
 class MathError extends Error {constructor(code,message){super(message);this.name='MathError';this.code=code}}
 const finite=(n,name)=>{if(!Number.isFinite(n))throw new MathError('NONFINITE',`${name} must be finite.`);return n};
-function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=40000,maxDepth=24}={}){
+function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200000,maxDepth=24}={}){
  a=finite(a,'Lower bound');b=finite(b,'Upper bound');if(!(atol>0)||!(rtol>=0)||atol<1e-15)throw new MathError('TOLERANCE','Invalid integration tolerance.');
  if(a===b)return {value:0,error:0,evaluations:0,converged:true,method:'adaptive Simpson'};
+ // Endpoint transformation for integrable singularities; verify by interior extrapolation.
+ const original=f,lo=a,hi=b;
+ if(!Number.isFinite(f(a))||!Number.isFinite(f(b))){
+  const left=!Number.isFinite(f(a)),right=!Number.isFinite(f(b));
+  if(left&&right)throw new MathError('DOMAIN','Both endpoints singular; split the interval.');
+  f=t=>{const u=left?t:1-t;const x=left?lo+(hi-lo)*u*u:hi-(hi-lo)*u*u;return original(x)*2*(hi-lo)*u};
+  const transformed=f;f=t=>{if((left&&t===0)||(!left&&t===1)){const q=left?1e-5:1-1e-5,r=left?5e-6:1-5e-6;const v=transformed(q),w=transformed(r);if(!Number.isFinite(w)||Math.abs(v-w)>1e-5*Math.max(1,Math.abs(w)))throw new MathError('DOMAIN','Endpoint singularity not resolved.');return w;}return transformed(t)};a=0;b=1;
+ }
  let calls=0;function value(x){if(++calls>maxEvals)throw new MathError('NO_CONVERGENCE','Integration evaluation limit exceeded.');const v=Number(f(x));if(!Number.isFinite(v))throw new MathError('DOMAIN',`Nonfinite integrand near x=${x}.`);return v}
  let totalError=0;
  const S=(x,y,fx,fmid,fy)=>(y-x)*(fx+4*fmid+fy)/6;
  // An uneven initial partition reduces Simpson aliasing on oscillatory functions
  // that vanish or repeat at the interval's endpoints and midpoint.
- const splits=[0,.071,.193,.329,.487,.643,.811,.911,1];
+ const splits=Array.from({length:16385},(_,i)=>i/16384);
  const cells=[];let combined=0;
  for(let i=0;i<splits.length-1;i++){
   const x=a+(b-a)*splits[i],y=i===splits.length-2?b:a+(b-a)*splits[i+1];
@@ -133,17 +141,17 @@ function parseUnit(source){source=String(source).trim();if(source.length>80)thro
  const arr=/^([A-Za-zµΩ]+)(?:\^(-?\d+))?$/.exec(p),item=UNITS[arr[1]];if(!item)throw new MathError('UNKNOWN_UNIT','Unknown unit '+arr[1]);const e=Number(arr[2]||1)*sign;if(Math.abs(e)>12)throw new MathError('UNIT','Unit power out of range.');factor*=item[0]**e;dims=dims.map((v,j)=>v+item[1][j]*e);sign=1;prior=true
  }if(!prior)throw new MathError('UNIT','Unit expression ends with an operator.');return {factor,dims,name:source}
 }
-function parseQuantity(s){const m=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s+(.+?)\s*$/.exec(s);if(!m)throw new MathError('UNIT_INPUT','Use a quantity such as 5 m or 20 cm.');const value=finite(Number(m[1]),'Quantity'),u=parseUnit(m[2]);return {value,unit:u.name,dims:u.dims,si:value*u.factor,factor:u.factor}}
+function parseQuantity(s){const m=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s+(.+?)\s*$/.exec(s);if(!m)throw new MathError('UNIT_INPUT','Use a quantity such as 5 m or 20 cm.');const value=finite(Number(m[1]),'Quantity'),u=parseUnit(m[2]);return {value,unit:u.name,dims:u.dims,si:finite(value*u.factor,'SI quantity'),factor:u.factor}}
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
 function unitCalculation(source){source=String(source).trim();if(source.length>180)throw new MathError('INPUT_LIMIT','Unit expression too long.');
- const conversion=/^(.*?)\s+(?:to|in)\s+(.+)$/i.exec(source);
- if(conversion){const from=parseQuantity(conversion[1]),dest=parseUnit(conversion[2]);if(!same(from.dims,dest.dims))throw new MathError('DIMENSION_MISMATCH','Incompatible units or dimensions.');return {value:from.si/dest.factor,unit:dest.name,dims:dest.dims,engine:'offline-unit',approximate:true}}
+ const conversion=/^(.+)\s+to\s+(.+)$/i.exec(source)||/^(.+\s+\S+)\s+in\s+(.+)$/i.exec(source);
+ if(conversion){const from=parseQuantity(conversion[1]),dest=parseUnit(conversion[2]);if(!same(from.dims,dest.dims))throw new MathError('DIMENSION_MISMATCH','Incompatible units or dimensions.');return {value:finite(from.si/dest.factor,'Converted quantity'),unit:dest.name,dims:dest.dims,engine:'offline-unit',approximate:true}}
  const operation=/^(.+?)\s+([+*\/-])\s+(.+)$/.exec(source);
  if(operation){const a=parseQuantity(operation[1]),b=parseQuantity(operation[3]),op=operation[2];if((op==='+'||op==='-')&&!same(a.dims,b.dims))throw new MathError('DIMENSION_MISMATCH','Cannot add or subtract different physical dimensions.');
  if(op==='/'&&b.si===0)throw new MathError('DIV_ZERO','Division by a zero-valued quantity.');
  const v=op==='+'?a.si+b.si:op==='-'?a.si-b.si:op==='*'?a.si*b.si:a.si/b.si;if(!Number.isFinite(v))throw new MathError('NONFINITE','Unit result is not finite.');
  const dims=op==='+'||op==='-'?a.dims:a.dims.map((n,j)=>n+(op==='*'?1:-1)*b.dims[j]);
- if(op==='+'||op==='-')return {value:v/a.factor,unit:a.unit,dims,engine:'offline-unit',approximate:true};
+ if(op==='+'||op==='-')return {value:finite(v/a.factor,'Converted quantity'),unit:a.unit,dims,engine:'offline-unit',approximate:true};
  const labels=['m','kg','s','A','K'];const u=labels.map((n,j)=>dims[j]===0?'':n+(dims[j]===1?'':'^'+dims[j])).filter(Boolean).join(' · ')||'1';return {value:v,unit:u,dims,engine:'offline-unit',approximate:true}}
  const q=parseQuantity(source);return {value:q.value,unit:q.unit,dims:q.dims,engine:'offline-unit',approximate:true}
 }

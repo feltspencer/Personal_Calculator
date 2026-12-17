@@ -25,7 +25,7 @@ const originalDraw=GraphUI.draw;GraphUI.draw=function(){originalDraw.call(this);
 function selected(){const i=Number($('calcSelect').value);return x=>Number(evaluateSaved(i,x))}
 $('higherDerivative').onclick=()=>output('advancedCalcOutput',()=>`Derivative order ${$('derivativeOrder').value} ≈ ${CalcCore.derivative(selected(),Number($('atX').value),Number($('derivativeOrder').value))}`);
 $('limitEval').onclick=()=>output('advancedCalcOutput',()=>`Limit (${$('limitSide').value}) ≈ ${CalcCore.limit(selected(),Number($('atX').value),$('limitSide').value)}`);
-$('accurateIntegral').onclick=()=>output('advancedCalcOutput',()=>{const r=CalcCore.integrate(selected(),Number($('intA').value),Number($('intB').value));return `Integral ≈ ${r.value}\nEstimated error ≈ ${r.error}\nConverged: ${r.converged}`});
+$('accurateIntegral').onclick=()=>output('advancedCalcOutput',()=>{const r=CalcCore.integrate(selected(),Number($('intA').value),Number($('intB').value));return `Integral ≈ ${r.value}\nEstimated sampling error ≈ ${r.error} (not a guaranteed bound)\nConverged: ${r.converged}`});
 const constants={c:[299792458,'m/s'],g:[9.80665,'m/s²'],h:[6.62607015e-34,'J·s'],e:[1.602176634e-19,'C'],k:[1.380649e-23,'J/K']};
 $('showConstant').onclick=()=>{const [v,u]=constants[$('constantSelect').value];$('engAdvancedOutput').textContent=`${v} ${u}\n${CalcCore.engineering(v)} ${u}`};$('engComplex').onclick=()=>{polar=!polar;$('engAdvancedOutput').textContent='Complex mode: '+(polar?'polar':'rectangular')};$('engPrefixes').onclick=()=>{$('engAdvancedOutput').textContent=[.0000012,.0047,1500,2400000,3.5e9].map(v=>CalcCore.engineering(v)).join('\n')};
 let solution=null;
