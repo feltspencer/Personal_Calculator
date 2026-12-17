@@ -4,7 +4,7 @@
 'use strict';
 class MathError extends Error {constructor(code,message){super(message);this.name='MathError';this.code=code}}
 const finite=(n,name)=>{if(!Number.isFinite(n))throw new MathError('NONFINITE',`${name} must be finite.`);return n};
-function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200100,maxDepth=24}={}){
+function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200000,maxDepth=24}={}){
  a=finite(a,'Lower bound');b=finite(b,'Upper bound');if(!(atol>0)||!(rtol>=0)||atol<1e-15)throw new MathError('TOLERANCE','Invalid integration tolerance.');
  if(a===b)return {value:0,error:0,evaluations:0,converged:true,method:'adaptive Simpson'};
  // Endpoint transformation for integrable singularities; verify by interior extrapolation.
@@ -33,7 +33,7 @@ function integrate(f,a,b,{atol=1e-9,rtol=1e-8,maxEvals=200100,maxDepth=24}={}){
  const fl=value(left),fr=value(right),sl=S(x,center,fx,fl,fmid),sr=S(center,y,fmid,fr,fy),err=Math.abs(sl+sr-whole)/15;
  if(err<=budget){
    // Independent off-grid probes detect many false convergence cases.
-   const q=x+(y-x)*0.3819660120011051, z=value(q), u=(q-x)/(y-x);
+   const q=x+(y-x)*0.3819660120001051, z=value(q), u=(q-x)/(y-x);
    const predicted=fx*2*(u-.5)*(u-1)-4*fmid*u*(u-1)+fy*2*u*(u-.5);
    if(Math.abs(z-predicted)*Math.abs(y-x)<=Math.max(budget*64,Math.abs(sl+sr)*1e-7)){totalError+=err;return sl+sr+(sl+sr-whole)/15}
  }
@@ -112,7 +112,7 @@ function rational(source,{digits=40}={}){
  if(!toks.length)throw new MathError('EMPTY','Enter an expression.');let at=0;const peek=()=>toks[at];
  const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a||1n};
  const make=(n,d=1n)=>{if(d===0n)throw new MathError('DIV_ZERO','Division by zero.');if(d<0n){n=-n;d=-d}let k=gcd(n,d);n/=k;d/=k;if(n.toString().length>2500||d.toString().length>2500)throw new MathError('INPUT_LIMIT','Exact result exceeds 2,500 digits.');return {n,d}};
- const asNum=(t)=>{const [base,expstr='0']=t.toLowerCase().split('e'),p=base.indexOf('.'),fract=p<0?0:base.length-p-1,ex=Number(expstr);if(!Number.isInteger(ex)||Math.abs(ex)>2001)throw new MathError('INPUT_LIMIT','Exponent exceeds supported range.');const digitsOnly=base.replace('.','');const e=ex-fract;return e>=0?make(BigInt(digitsOnly)*10n**BigInt(e)):make(BigInt(digitsOnly),10n**BigInt(-e))};
+ const asNum=(t)=>{const [base,expstr='0']=t.toLowerCase().split('e'),p=base.indexOf('.'),fract=p<0?0:base.length-p-1,ex=Number(expstr);if(!Number.isInteger(ex)||Math.abs(ex)>2000)throw new MathError('INPUT_LIMIT','Exponent exceeds supported range.');const digitsOnly=base.replace('.','');const e=ex-fract;return e>=0?make(BigInt(digitsOnly)*10n**BigInt(e)):make(BigInt(digitsOnly),10n**BigInt(-e))};
  const op=(a,b,sign)=>sign==='+'?make(a.n*b.d+b.n*a.d,a.d*b.d):sign==='-'?make(a.n*b.d-b.n*a.d,a.d*b.d):sign==='*'?make(a.n*b.n,a.d*b.d):make(a.n*b.d,a.d*b.n);
  function primary(){const t=peek();if(t==='('){at++;const v=sum();if(peek()!==')')throw new MathError('SYNTAX','Missing closing parenthesis.');at++;return v}if(t&&/^(\d|\.)/.test(t)){at++;return asNum(t)}throw new MathError('SYNTAX','Unexpected token '+String(t))}
  function power(){let v=primary();if(peek()==='^'){at++;const e=unary();if(e.d!==1n||e.n>1000n||e.n< -1000n)throw new MathError('EXPONENT','Exact exponents must be integers from −1000 to 1000.');v=e.n>=0n?make(v.n**e.n,v.d**e.n):make(v.d**(-e.n),v.n**(-e.n))}return v}

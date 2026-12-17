@@ -43,3 +43,9 @@ Actual stdout/stderr is in `tests/results/`. These are targeted regression check
 - [ ] Test worksheet save/load, named variable insertion, backups, CSV downloads and new tools.
 - [ ] Test portrait/landscape, small iPhone, text fields with keyboard, accessible labels and scroll areas.
 - [ ] Benchmark difficult problems, verify no frozen interface or unexpectedly large battery/memory usage.
+
+## 2.0.1 follow-up
+
+All seven final suites ran successfully: 13 core + 17 engineering/backup + 8 worker VM + 8 cache simulation + 6 static + 8 native SymPy + 10 isolated Chromium UI check groups = 70 targeted cases/check groups. See `tests/results/2.0.1-*.txt`. The 10 UI groups include real keypad clicks, calculator cursor/undo/redo, five bottom tabs and selected state, function editor save/undo/redo, table, saved variables/worksheets, engineering handlers, and 25 viewport/workspace combinations (five dimensions by five tabs). All passed without uncaught JavaScript errors in the isolated document. The updated cache tests reject HTTP-200 stale file content and check online repair retrieval.
+
+This supersedes the earlier statement that no browser UI checks were possible: actual Chromium DOM rendering was exercised by inlining local assets, but HTTP navigation, real service-worker registration, full Math.js, Pyodide, and physical Safari/iPhone remain unverified. The reported disappearing icons were not reproduced on a complete isolated 2.0 load. The source contains them, so the precise deployed-device cause remains unknown. See `REGRESSION-REVIEW.md`.

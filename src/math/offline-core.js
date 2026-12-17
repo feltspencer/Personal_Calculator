@@ -1,6 +1,6 @@
 /* Limited offline fallback. This does not replace Math.js/SymPy. No eval/Function. */
 (function(){
-if(typeof window.math!=='undefined')return;
+if(typeof window.math?.evaluate==='function')return;
 const fn={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,exp:Math.exp,log:Math.log,ln:Math.log,log10:Math.log10,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max};
 function evaluate(source,scope={}){
  const src=String(source).trim().replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');

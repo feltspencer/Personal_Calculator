@@ -164,6 +164,21 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 
 /* 1.25 mobile resilience: preserve full input access in short/landscape viewports. */
 @media (orientation:landscape) and (max-height:520px){html,body{overflow:auto;overscroll-behavior:auto}#app{height:auto;min-height:100dvh;max-width:800px}#calculator.active{min-height:450px} .workspace.active{overflow:visible;max-height:none;min-height:260px}}
-.workspace button:not(.mat-key):not(.fn-key){min-height:36px} @media (pointer:coarse) {.workspace button:not(.mat-key):not(.fn-key){min-height:44px}}
-.workspace input,.workspace textarea,.workspace select{font-size:16px;max-width:100%;min-width:0}
+.workspace:not(#calculator) button:not(.mat-key):not(.fn-key):not(.cl17-key){min-height:36px} @media (pointer:coarse) {.workspace:not(#calculator) button:not(.mat-key):not(.fn-key):not(.cl17-key){min-height:44px}}
+.workspace:not(#calculator) input,.workspace:not(#calculator) textarea,.workspace:not(#calculator) select{font-size:16px;max-width:100%;min-width:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+/* 2.0.1: keep navigation in the viewport; calculator can scroll on very short displays. */
+#app{height:100dvh;min-height:0;overflow:hidden}
+#app>.workspace.active{min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}
+#globalTabs{flex:0 0 auto;position:relative;z-index:10;background:#243540;padding-bottom:2px}
+#globalTabs svg,#calculator .calc-tools svg{display:block;flex:none;width:22px;height:22px}
+#calculator .calc-tools button:disabled{opacity:.45;cursor:default}
+#calculator .keydeck{flex:1 0 0;min-height:336px;grid-template-rows:repeat(8,minmax(34px,1fr))}
+#calculator .keydeck .key{min-height:0}
+#calculator .calc-tools{flex:none}
+#calculator .lcd{flex-shrink:0}
+#calculator .math-tools,#calculator .transfer-tools,#calculator .foot{flex-shrink:0}
+@media (max-height:740px){#calculator .keydeck{min-height:310px;gap:4px;padding-block:4px}#calculator .lcd{flex-basis:clamp(78px,15dvh,120px)}}
+@media (orientation:landscape) and (max-height:520px){#app{height:100dvh;min-height:0}#calculator.active,.workspace.active{min-height:0;overflow-y:auto}html,body{overflow:hidden}}
+#recoveryWarning[hidden]{display:none!important}#recoveryWarning:not([hidden]){position:fixed;z-index:100;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;padding:10px;background:#6b2525;color:#fff;border-radius:8px;font-size:13px;max-height:35vh;overflow:auto}#recoveryWarning a{color:#fff;text-decoration:underline}

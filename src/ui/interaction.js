@@ -1,18 +1,19 @@
 /* CalcLab 1.3: history-aware cursor controls, native MathML preview, graphical matrix cells. */
 (function(){'use strict';const $=id=>document.getElementById(id);
 const calcUndo=[],calcRedo=[],fnUndo=Array.from({length:6},()=>[]),fnRedo=Array.from({length:6},()=>[]);let restoring=false;
+function syncEditHistory(){$('calcUndo').disabled=!calcUndo.length;$('calcRedo').disabled=!calcRedo.length}
 const snapshot=()=>({text:expr,cursor:window.CalcLabEditCursor?.position?.()??expr.length});
-function pushCalc(before){if(restoring)return;const last=calcUndo.at(-1);if(last?.text===before.text&&last?.cursor===before.cursor)return;calcUndo.push(before);if(calcUndo.length>90)calcUndo.shift();calcRedo.length=0}
+function pushCalc(before){if(restoring)return;const last=calcUndo.at(-1);if(last?.text===before.text&&last?.cursor===before.cursor)return;calcUndo.push(before);if(calcUndo.length>90)calcUndo.shift();calcRedo.length=0;syncEditHistory()}
 function renderPreview(){const t=$('mathPreview');if(!t)return;t.hidden=!expr || /^[0-9.]+$/.test(expr);t.replaceChildren(CalcLabMathView.create(expr||'0',window.CalcLabEditCursor?.position?.()??expr.length));t.setAttribute('aria-label','Mathematical preview: '+(expr||'0'))}
 $('mathPreview').addEventListener('click',e=>{const n=e.target.closest('[data-start]');if(!n)return;const r=n.getBoundingClientRect();window.CalcLabEditCursor?.setPosition?.(Number(e.clientX<r.left+r.width/2?n.dataset.start:n.dataset.end))});
 const initialDisplay=display;display=function(message){initialDisplay(message);renderPreview()};
 const initialInsert=insert;insert=function(token){const before=snapshot();initialInsert(token);if(expr!==before.text)pushCalc(before)};
 const initialAction=action;action=function(token){const before=snapshot();initialAction(token);if(expr!==before.text)pushCalc(before)};
 const initialEvaluate=evaluate;evaluate=function(){const before=snapshot();if(/\(\s*\)/.test(expr)){note('Complete every empty math slot');return}initialEvaluate();if(expr!==before.text)pushCalc(before)};
-function restoreCalc(state){restoring=true;expr=state.text;window.CalcLabEditCursor?.setPosition?.(state.cursor);display();restoring=false}
+function restoreCalc(state){restoring=true;expr=state.text;window.CalcLabEditCursor?.setPosition?.(state.cursor);display();restoring=false;syncEditHistory()}
 function undoCalc(reverse){const a=reverse?calcRedo:calcUndo,b=reverse?calcUndo:calcRedo;if(!a.length)return;const current=snapshot(),state=a.pop();b.push(current);restoreCalc(state)}
 for(const [label,token] of [['a/b','FRAC'],['xʸ','POWER'],['√','ROOT'],['◀ slot','PREV'],['slot ▶','NEXT']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',token);b.onclick=()=>insert(token);$('calcMathTools').append(b)}
-$('calcUndo').onclick=()=>undoCalc(false);$('calcRedo').onclick=()=>undoCalc(true);
+$('calcUndo').onclick=()=>undoCalc(false);$('calcRedo').onclick=()=>undoCalc(true);syncEditHistory();
 // Remember each function's complete expression and cursor, preserving current slot.
 const originalEdit=editFunction;editFunction=function(token){if(token==='UNDO'||token==='REDO'){const from=token==='UNDO'?fnUndo[selectedFunction]:fnRedo[selectedFunction],to=token==='UNDO'?fnRedo[selectedFunction]:fnUndo[selectedFunction];if(!from.length)return;to.push({text:functionStore[selectedFunction].expr,cursor:fnCursor});const n=from.pop();functionStore[selectedFunction].expr=n.text;fnCursor=n.cursor;saveFunctions();renderFunctionEditor();return}const f=functionStore[selectedFunction],prior={text:f.expr,cursor:fnCursor};originalEdit(token);if(prior.text!==f.expr){fnUndo[selectedFunction].push(prior);if(fnUndo[selectedFunction].length>90)fnUndo[selectedFunction].shift();fnRedo[selectedFunction].length=0}};
 const oldRenderFn=renderFunctionEditor;renderFunctionEditor=function(){oldRenderFn();$('functionEditor').querySelectorAll('.fnrow').forEach((row,i)=>{const f=functionStore[i],field=row.querySelector('.fn-field');if(!field)return;field.setAttribute('aria-label',`Edit Y${i+1}: ${f.expr||'empty'}`);if(i===selectedFunction){const preview=document.createElement('span');preview.className='fn-math-preview';preview.append(CalcLabMathView.create(f.expr||'0'));row.append(preview)}})};

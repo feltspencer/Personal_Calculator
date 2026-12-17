@@ -29,3 +29,15 @@
 - CSV output for table, worksheets, Bode and ODE; JSON backup/restore and update status.
 - Added native ES modules for new engineering computation, backup and UI, plus explicit testable dependencies.
 - Final test results: 13 core + 17 engineering/backup + 8 worker VM + 8 native SymPy + 6 service-worker simulation + 5 static checks = 57 passing cases/check groups. Browser/iPhone and external dependency integration remain unverified.
+
+## 2.0.1 — UI and deployment regression repair
+
+- Five original bottom navigation SVG icons are now present in HTML, rather than created only by the design-system controller. Kept original labels, destinations and selected-state behavior.
+- Explicit undo/redo SVGs, Undo to the left of Redo, accessible titles, disabled state when history is empty, and correct cursor restoration. Middle-of-expression insertion no longer jumps to the end (inherited bug).
+- Restricted the 1.25 generic minimum button-height rule so it no longer expands the calculator's compact keypad. Workspace content scrolls independently on small/landscape screens; the bottom navigation remains visible. The smallest screens may need to scroll to the final keypad row.
+- Fixed a latent fallback-engine collision: `window.math` may refer to the `<section id="math">` HTML element when Math.js has not loaded. The fallback now checks for a callable `evaluate` method.
+- Restored symbolic-action styling and accessible label; new engineering panels are collapsed by default and no longer participate in the legacy two-section accordion.
+- Added startup health checks, early load/runtime error reporting and explicit release asset revision in Settings. The visible version number alone does not prove successful initialization.
+- Cache revision 2010; generated SHA-256 checksums reject mixed or stale content even when HTTP returns 200; repair bypasses stale cached HTML when online; live repair checks report checksum mismatches. No localStorage deletion in repair.
+- Math.js installer can reuse an existing library plus license from the preceding installation, updates release revision consistently, and does not indiscriminately replace numerical constants.
+- Added executable isolated Chromium UI regression suite for legacy and 2.0 workspaces at five viewport sizes; updated service-worker and static suites.

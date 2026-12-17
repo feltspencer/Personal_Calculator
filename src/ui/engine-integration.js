@@ -11,7 +11,7 @@ let casWorker=null,casSeq=0,casJobs=new Map();
 function requestCAS(payload){
   if(!window.Worker) return Promise.reject(new Error('This browser does not support symbolic worker calculations.'));
   if(!casWorker){
-   casWorker=new Worker('./src/workers/cas.worker.js?v=2001');
+   casWorker=new Worker('./src/workers/cas.worker.js?v=2011');
    casWorker.onmessage=({data})=>{const job=casJobs.get(data.id);if(!job)return;clearTimeout(job.timer);casJobs.delete(data.id);job.resolve(data.response)};
    casWorker.onerror=(ev)=>{for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('SymPy worker failed to initialize.'))}casJobs.clear();casWorker.terminate();casWorker=null};
   }
@@ -62,7 +62,7 @@ let odeSolution=null;
 function solveODE(id){launch(id,()=>{const system=$('odeUseSecond').checked,second=$('odeSecond').value.trim();if(system&&!second)throw Error('Enter a second equation.');
  const initial=system?[num('y0','Initial y'),num('odeZ0','Initial z')]:[num('y0','Initial y')];
  const rtol=num('odeTolerance','Relative tolerance'),atol=num('odeAbsTol','Absolute tolerance');
- const job={operation:'ode',expression:$('odeFn').value,second:system?second:null,initial,t0:num('t0','Initial t'),tEnd:num('tEnd','Final t'),threshold:$('odeEvent').value.trim()===''?null:num('odeEvent','Event threshold'),options:{rtol,atol,initialStep:num('step','Initial step'),maxSteps:20010,eventDirection:Number($('odeEventDir').value)}};
+ const job={operation:'ode',expression:$('odeFn').value,second:system?second:null,initial,t0:num('t0','Initial t'),tEnd:num('tEnd','Final t'),threshold:$('odeEvent').value.trim()===''?null:num('odeEvent','Event threshold'),options:{rtol,atol,initialStep:num('step','Initial step'),maxSteps:20000,eventDirection:Number($('odeEventDir').value)}};
  runNumerical(id,job,r=>{odeSolution=r;plotODE(false);const last=r.points.at(-1);return `Method: Dormand–Prince RK45 (5/4)\nStatus: ${r.status}\nEnd: t=${fmt(last.t)}, state=[${last.y.map(fmt).join(', ')}]\nAccepted: ${r.accepted}; rejected: ${r.rejected}; derivative evaluations: ${r.evaluations}\nLocal error targets: rtol=${rtol}, atol=${atol}`+(r.event?`\nEvent near t=${fmt(r.event.t)} (approximate)`:'')+'\nNonstiff systems only. Numerical results are approximate.'});});}
 window.CowODE={points:()=>odeSolution?.points.map(p=>({t:p.t,y:[...p.y]}))||[]};
 function plotODE(phase){

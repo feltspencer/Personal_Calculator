@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re,json
+import re,json,hashlib
 root=Path(__file__).resolve().parents[1]
 html=(root/'index.html').read_text(); rev=re.search(r'\?v=(\d+)',html).group(1)
 assets=['./','./index.html','./repair.html','./manifest.webmanifest','./asset-manifest.json']
@@ -16,4 +16,10 @@ for f in sorted((root/'src').rglob('*')):
 for icon in json.loads((root/'manifest.webmanifest').read_text())['icons']: assets.append('./'+icon['src'])
 if 'COW_MATH_LOCAL=true' in (root/'vendor/math-config.js').read_text():
     assert (root/'vendor/math.min.js').is_file(); assets.append('./vendor/math.min.js?v='+rev)
-(root/'asset-manifest.json').write_text(json.dumps({'revision':rev,'assets':list(dict.fromkeys(assets))},indent=2)+'\n')
+assets=list(dict.fromkeys(assets))
+hashes={}
+for item in assets:
+    name=item.split('?')[0].removeprefix('./') or 'index.html'
+    if name=='asset-manifest.json': continue
+    hashes[item]=hashlib.sha256((root/name).read_bytes()).hexdigest()
+(root/'asset-manifest.json').write_text(json.dumps({'revision':rev,'assets':assets,'sha256':hashes},indent=2)+'\n')

@@ -1,0 +1,91 @@
+"""Isolated real Chromium DOM/CSS regression. No HTTP navigation, real workers or SW.
+Local assets are inlined (ES modules become data imports) and localStorage is simulated.
+Run: python3 -m pip install playwright beautifulsoup4; playwright install chromium;
+then python3 tests/ui-isolated.py. Uses CHROMIUM env var if set.
+"""
+from pathlib import Path
+from bs4 import BeautifulSoup as B
+from playwright.sync_api import sync_playwright
+import re,base64,os,shutil
+root=Path(__file__).resolve().parents[1]
+s=B((root/'index.html').read_text(),'html.parser')
+for link in s.find_all('link',rel='stylesheet'):
+    tag=s.new_tag('style');tag.string=(root/link['href'].split('?')[0]).read_text();link.replace_with(tag)
+def module_source(file):
+    source=file.read_text()
+    def dependency(match):
+        child=(file.parent/match[2].split('?')[0]).resolve()
+        return match[1]+module_url(child)+match[3]
+    return re.sub(r"(from\s+['\"])(\.[^'\"]+)(['\"])",dependency,source)
+def module_url(file):return 'data:text/javascript;base64,'+base64.b64encode(module_source(file).encode()).decode()
+for script in s.find_all('script'):
+    if not script.get('src'):continue
+    f=root/script['src'].split('?')[0]
+    if not f.is_file():script.decompose();continue # CDN deliberately unavailable: basic math fallback
+    if script.get('type')=='module':script.string=module_source(f)
+    else:script.string=f.read_text()
+    del script['src']
+    script.attrs.pop('defer',None)
+shim=s.new_tag('script');shim.string="""Object.defineProperty(window,'localStorage',{value:new class {constructor(){this.m=new Map()}get length(){return this.m.size}key(i){return [...this.m.keys()][i]??null}getItem(k){return this.m.get(k)??null}setItem(k,v){this.m.set(k,String(v))}removeItem(k){this.m.delete(k)}}});""";s.head.insert(0,shim)
+with sync_playwright() as p:
+    exe=os.environ.get('CHROMIUM') or shutil.which('chromium')
+    browser=p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
+    page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_content(str(s),wait_until='load')
+    page.wait_for_function("typeof CowVariables==='object' && !!document.querySelector('#cowStartupStatus')")
+    assert not errors,errors
+    assert 'Startup checks passed' in page.locator('#cowStartupStatus').text_content(), page.locator('#cowStartupStatus').text_content()
+    print('PASS classic scripts, engineering ES modules and startup checks')
+    assert page.locator('#globalTabs button svg').count()==5
+    assert page.locator('#calcUndo svg').count()==page.locator('#calcRedo svg').count()==1
+    assert page.locator('#calcUndo').is_disabled() and page.locator('#calcRedo').is_disabled()
+    for target in ['graph','math','engineering','settings','calculator']:
+        page.locator(f'#globalTabs button[data-root={target}]').click()
+        assert page.locator('.workspace.active').get_attribute('id')==target
+        assert page.locator('#globalTabs button.active').get_attribute('data-root')==target
+    print('PASS five visible navigation icons, navigation and selected state')
+    page.evaluate("action('CLEAR');action('1');action('2');action('3');CalcLabEditCursor.setPosition(1);action('4')")
+    assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['1423',2]
+    page.locator('#calcUndo').click();assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['123',1]
+    page.locator('#calcRedo').click();assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['1423',2]
+    page.locator('#calcUndo').click();page.evaluate("action('5')");assert page.evaluate('expr')=='1523';assert page.locator('#calcRedo').is_disabled()
+    page.evaluate("action('CLEAR');action('1');action('2');action('3');CalcLabEditCursor.setPosition(1);action('x²')")
+    assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['1^223',3]
+    print('PASS cursor insertion, undo, redo, multi-character tokens and invalidation after new edit')
+    page.evaluate("action('CLEAR')")
+    for face in ['2','+','3','×','4','ENTER']:
+        page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
+    assert page.evaluate('ans')==14,page.evaluate("[expr,ans,document.getElementById('status').textContent]")
+    print('PASS actual calculator button/action arithmetic')
+    page.evaluate("openPage('functions');CalcLab17.edit(0);CalcLab17.key('CLEAR');CalcLab17.key('x');CalcLab17.key('^');CalcLab17.key('2');CalcLab17.key('UNDO');CalcLab17.key('REDO')")
+    assert page.evaluate('CalcLab17.draft()')=='x^2';assert page.evaluate('CalcLab17.commit()')
+    assert page.evaluate("CalcLabMath.evaluate('f(3)').value")==9
+    print('PASS function editor undo/redo, save and shared evaluator')
+    page.evaluate("openPage('table');document.getElementById('tableStart').value='2';document.getElementById('tableStep').value='1';generateTable()")
+    assert page.locator('#tableOutput tbody tr').count()==15
+    assert page.evaluate('CowTable.rows()[1][1]')==4
+    print('PASS connected table and CSV data source')
+    page.evaluate("openPage('engineering');document.getElementById('cowVarName').value='v_R';document.getElementById('cowVarValue').value='1000';document.getElementById('cowVarSave').click();document.getElementById('cowSheetRun').click()")
+    assert page.evaluate("CalcLabMath.evaluate('v_R*2').value")==2000
+    assert 'v_tau' in page.locator('#cowSheetOut').text_content(),page.locator('#cowSheetOut').text_content()
+    print('PASS saved engineering variables and worksheet through UI')
+    page.evaluate("document.getElementById('cowVectorRun').click();document.getElementById('cowPhasorRun').click();document.getElementById('cowBodeRun').click();document.getElementById('cowUncertaintyRun').click();document.getElementById('cowSystemRun').click()")
+    for id in ['cowVectorOut','cowPhasorOut','cowBodeOut','cowUncertaintyOut','cowSystemOut']:
+        text=page.locator('#'+id).text_content();assert text and not text.startswith('ERROR'),(id,text)
+    print('PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers')
+    page.evaluate("openPage('calculator')")
+    for w,h in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
+        page.set_viewport_size({'width':w,'height':h})
+        for tab in ['calculator','engineering','settings','graph','math']:
+            page.evaluate('(id)=>openPage(id)',tab)
+            r=page.locator('#globalTabs').bounding_box();assert r['y']>=0 and r['y']+r['height']<=h+1,(w,h,tab,r)
+            assert page.locator('#globalTabs button').count()==5
+        page.evaluate("openPage('calculator')")
+        assert page.evaluate("""()=>{const deck=document.querySelector('#keydeck'),last=deck.lastElementChild.getBoundingClientRect(),foot=document.querySelector('#calculator .foot').getBoundingClientRect();return last.bottom<=foot.top+1}"""),(w,h,page.evaluate("[document.querySelector('#keydeck').lastElementChild.getBoundingClientRect().bottom,document.querySelector('#calculator .foot').getBoundingClientRect().top]"))
+        page.locator('#keydeck button:last-child').scroll_into_view_if_needed()
+        r=page.locator('#globalTabs').bounding_box();assert r['y']+r['height']<=h+1
+    print('PASS five viewport sizes, all five workspaces; keypad scrolls without hiding navigation')
+    assert not errors,errors
+    print('PASS no uncaught JavaScript errors in isolated UI run')
+    browser.close()

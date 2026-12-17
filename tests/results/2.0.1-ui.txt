@@ -1,0 +1,10 @@
+PASS classic scripts, engineering ES modules and startup checks
+PASS five visible navigation icons, navigation and selected state
+PASS cursor insertion, undo, redo, multi-character tokens and invalidation after new edit
+PASS actual calculator button/action arithmetic
+PASS function editor undo/redo, save and shared evaluator
+PASS connected table and CSV data source
+PASS saved engineering variables and worksheet through UI
+PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers
+PASS five viewport sizes, all five workspaces; keypad scrolls without hiding navigation
+PASS no uncaught JavaScript errors in isolated UI run

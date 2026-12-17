@@ -67,3 +67,9 @@ python3 tests/symbolic.py
 ```
 
 Optional browser smoke tests: `python3 -m pip install playwright` and install Chromium, set `CHROMIUM` to the browser executable, then run `python3 tests/browser.py`. The included test deliberately forces the fallback path by blocking the CDN; after vendoring, it exercises the bundled engine instead. It starts a temporary local server, tests startup, workers, cancellation and offline reload. Run on a browser without administrator navigation restrictions. The test could not complete in the build environment. The results are accurately recorded in `TEST-REPORT.md`; read it before using the calculator as your sole source for engineering calculations.
+
+## 2.0.1 maintenance release
+
+See `REGRESSION-REVIEW.md` for the comparison with 1.22, confirmed defects, changes and upgrade instructions. Keep your existing local vendor library and license when overlaying the full release. `python3 tools/install-mathjs.py` reuses those files when both exist; if not, it downloads them. `--redownload` forces retrieval. The generated asset manifest now includes SHA-256 content checksums for every required asset other than the manifest itself. Regenerate it after any production asset modification and increment the revision before deploying. Settings reports startup readiness as distinct from the version label.
+
+Run the new isolated DOM/CSS test with `python3 -m pip install playwright beautifulsoup4`, `playwright install chromium`, then `python3 tests/ui-isolated.py`. It uses real Chromium layout and local code with simulated storage, not actual network delivery, service-worker registration, or physical iPhone testing. `tests/browser.py` remains the separate HTTP integration test to run locally.

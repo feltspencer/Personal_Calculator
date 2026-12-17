@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from collections import Counter
-import json,re,subprocess
+import json,re,subprocess,hashlib
 root=Path(__file__).resolve().parents[1]
 class Parser(HTMLParser):
  def __init__(self):super().__init__();self.ids=[];self.paths=[]
@@ -23,6 +23,9 @@ for u in assets:
  assert f.exists(),u
  if '?v=' in u: assert u.endswith('?v='+rev),u
 print('PASS cache manifest files and revisions')
+for u,digest in manifest['sha256'].items():
+ f=root/(urlsplit(u).path.removeprefix('./') or 'index.html');assert hashlib.sha256(f.read_bytes()).hexdigest()==digest,u
+print('PASS asset content checksums')
 for pth in (root/'src').rglob('*.mjs'):
  for u in re.findall(r"from\s+['\"]([^'\"]+)['\"]",pth.read_text()):
   if not u.startswith('.'):continue
@@ -30,4 +33,4 @@ for pth in (root/'src').rglob('*.mjs'):
 print('PASS native ES module imports and cache keys')
 for pth in [*root.glob('*.js'),*(root/'src').rglob('*.js'),*(root/'src').rglob('*.mjs')]:subprocess.run(['node','--check',str(pth)],check=True)
 print('PASS JavaScript syntax checks')
-print('5 static tests passed')
+print('6 static tests passed')

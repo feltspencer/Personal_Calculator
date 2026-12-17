@@ -1,13 +1,17 @@
 /* Cow-culator: release-scoped, cache-first app shell. Updates wait for old clients to close. */
 'use strict';
-const REV='2001', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
+const REV='2011', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
 const MATH='https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 const absolute=u=>new URL(u,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const manifest=await fetch(absolute('asset-manifest.json'),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Asset manifest missing');return r.json()});
  if(manifest.revision!==REV)throw Error('Mixed deployment revision');
  const cache=await caches.open(CACHE);
- try{await cache.addAll(manifest.assets.map(u=>new Request(absolute(u),{cache:'reload'})))}catch(e){await caches.delete(CACHE);throw e}
+ try{
+   await cache.addAll(manifest.assets.map(u=>new Request(absolute(u),{cache:'reload'})));
+   // Verify content, not just successful URLs; catches partially deployed old files.
+   for(const u of manifest.assets){if(u==='./asset-manifest.json')continue;const expected=manifest.sha256?.[u];if(!expected)throw Error('Missing asset checksum: '+u);const response=await cache.match(absolute(u));if(!response)throw Error('Missing cached asset: '+u);const bytes=await response.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(digest!==expected)throw Error('Mixed or corrupted deployment: '+u)}
+ }catch(e){await caches.delete(CACHE);throw e}
  // Best-effort CDN cache; local vendor is mandatory when configured in manifest.
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);try{const r=await fetch(MATH,{mode:'cors',cache:'no-store',signal:controller.signal});if(r.ok)await cache.put(MATH,r)}catch{}finally{clearTimeout(timer)}
 })()));
@@ -21,9 +25,11 @@ self.addEventListener('fetch',e=>{
  const url=new URL(r.url);if(r.url!==MATH&&!r.url.startsWith(self.registration.scope))return;
  e.respondWith((async()=>{
  const cache=await caches.open(CACHE);
+ if(r.mode==='navigate'&&(url.searchParams.has('recovery')||url.searchParams.has('fresh')))return await fetch(r,{cache:'no-store'});
+ if(r.mode==='navigate'&&url.pathname===new URL('repair.html',self.registration.scope).pathname){try{return await fetch(r,{cache:'no-store'})}catch{return await cache.match(absolute('repair.html'))||Response.error()}}
  if(r.mode==='navigate'&&url.pathname===new URL('index.html',self.registration.scope).pathname)return await cache.match(absolute('index.html'))||fetch(r);
  if(r.mode==='navigate'&&url.pathname===new URL(self.registration.scope).pathname)return await cache.match(absolute('index.html'))||fetch(r);
- if(r.mode==='navigate'&&url.pathname===new URL('repair.html',self.registration.scope).pathname)return await cache.match(absolute('repair.html'))||fetch(r);
+ 
  const hit=await cache.match(r);if(hit)return hit;
  // Older versioned requests use only their exact cached responses when available.
  if(url.searchParams.has('v')){for(const key of (await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE)){const old=await (await caches.open(key)).match(r);if(old)return old}}

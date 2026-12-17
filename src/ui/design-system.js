@@ -22,7 +22,7 @@
  function syncAngle(){angleSetting.textContent='Angle mode: '+(rad?'Radians':'Degrees')}
  angleSetting.onclick=()=>{angle.click();syncAngle()};host.prepend(angleSetting);
  const exact=panel.querySelector('.engine15-exact');if(exact){const calc=$('calculator');const button=document.createElement('button');button.textContent='Exact';button.onclick=()=>{openPage('settings');exact.open=true;$('exactCalculate').click()};calc.querySelector('.calc-tools').append(button)}
- const about=document.createElement('p');about.textContent='The Cow-culator · v2.0';host.append(about);
+ const about=document.createElement('p');about.textContent='The Cow-culator · v2.0.1';host.append(about);
  const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};
  const tabs=[...$('globalTabs').querySelectorAll('button')];const old=openPage;openPage=function(id){old(id);tabs.forEach(b=>{const active=b.dataset.root===groups[id];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});syncAngle()};tabs.forEach(b=>b.onclick=()=>openPage(b.dataset.root));
  $('openSettings').onclick=()=>openPage('settings');syncAngle();tabs[0].classList.add('active');tabs[0].setAttribute('aria-current','page');
@@ -30,9 +30,7 @@
 
 ;(()=>{
  const $=id=>document.getElementById(id);
- const paths=['M5 3h14v18H5z M8 7h8 M8 11h1 M12 11h1 M16 11h1 M8 15h1 M12 15h1 M16 15h1','M3 3v18h18 M5 16l5-6 4 3 6-8','M19 4H6l7 8-7 8h13','M4 17L17 4l3 3L7 20z M10 11l2 2 M13 8l2 2','M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6'];
- $('globalTabs').querySelectorAll('button').forEach((b,i)=>{const svg=document.createElementNS('http://www.w3.org/2001/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[i]);svg.append(path);b.firstElementChild.replaceWith(svg)});
- const eng=$('engineering'), sections=[...eng.querySelectorAll(':scope > details')];
+  const eng=$('engineering'), sections=[...eng.querySelectorAll(':scope > details:not(.cow-panel)')];
  sections.forEach(d=>{d.open=false;d.addEventListener('toggle',()=>{if(d.open)sections.forEach(other=>{if(other!==d)other.open=false})})});
  const unit=sections[0], complex=sections[1], output=$('engOutput');
  unit.querySelector('label').firstChild.textContent='Expression';
