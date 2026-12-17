@@ -1,0 +1,44 @@
+[
+  {
+    "name": "6th derivative",
+    "pass": true,
+    "expected": "exp(x)",
+    "actual": "exp(x)",
+    "status": "ok"
+  },
+  {
+    "name": "antiderivative",
+    "pass": true,
+    "expected": "-cos(x)",
+    "actual": "-cos(x)",
+    "status": "ok"
+  },
+  {
+    "name": "improper integral",
+    "pass": true,
+    "expected": "2",
+    "actual": "2",
+    "status": "ok"
+  },
+  {
+    "name": "removable limit",
+    "pass": true,
+    "expected": "1/2",
+    "actual": "1/2",
+    "status": "ok"
+  },
+  {
+    "name": "nonexistent two-sided",
+    "pass": true,
+    "expected": "left: -oo; right: oo",
+    "actual": "left: -oo; right: oo",
+    "status": "does-not-exist"
+  },
+  {
+    "name": "positive infinity",
+    "pass": true,
+    "expected": "oo",
+    "actual": "oo",
+    "status": "ok"
+  }
+]

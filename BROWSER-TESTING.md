@@ -1,33 +1,30 @@
-# Browser testing The Cow-culator
+# Browser testing — The Cow-culator v1.35
 
-## What we can now test here
+Two complementary Playwright modes are included in `tests/browser_smoke.py` and `tests/review_browser.py`.
 
-Chromium's navigation to `file:`, `data:` and local `http:` URLs is blocked in this environment. Nevertheless, Chromium can render an HTML document provided directly through Playwright's `page.set_content`. The included `tests/browser_smoke.py --inline` does the following:
-
-- Embeds the application's local CSS and JavaScript in one browser document (no network requests).
-- Stubs browser storage for this *inline test only*, since an opaque-origin page has no regular localStorage.
-- Runs at an iPhone-sized 390 × 844 layout with touch input.
-- Verifies startup, version, keypad, MathML fraction/exponent rendering, placeholder navigation, non-shifting function sheet, undo/redo icons, unit conversion, and sending an expression to Graph.
-- Saves screenshots and machine-readable results in `browser-test-artifacts/`.
-
-This method **does not** reproduce service-worker behavior, cross-origin Math.js loading, actual iOS Safari rendering or physical multitouch. These require a normally hosted app.
-
-## Full browser integration tests
-
-A GitHub Actions workflow is included in `.github/workflows/browser-smoke.yml`. After installing this release into the repository, a push to `main` or `master` (or a manual workflow trigger) starts Chromium on a GitHub-hosted runner. It runs a real localhost HTTP server and uploads screenshots and JSON test results as a `cow-browser-smoke` Actions artifact.
-
-You can also run the test from a Mac or PC:
+## Embedded-source testing (works in restricted environments)
 
 ```bash
-python3 -m pip install playwright beautifulsoup4
-python3 -m playwright install chromium
-python3 -m http.server 8765
-# In a second Terminal in the repository:
-python3 tests/browser_smoke.py --url http://127.0.0.1:8765/
+python tests/browser_smoke.py --inline
+python tests/review_browser.py --inline
+python tests/ui_metrics.py
 ```
 
-If the app is hosted under a project-specific subdirectory, supply its full URL instead of the localhost URL. Keep the tests and source together; they do not require any direct access to your GitHub account.
+This mode embeds local JS and CSS in the browser document; it substitutes temporary `localStorage` because an opaque origin cannot reliably access the real store. It executes actual application interface logic and includes the offline fallback. It cannot verify network fetches, service workers, real origin persistence, or iPhone Safari touch behavior.
 
-## Sharing the browser results
+## Live HTTP tests (GitHub Actions or a local computer)
 
-Send back the GitHub Actions browser-test artifact ZIP or its screenshots and JSON. I can inspect them and diagnose regressions against actual browser output. If you share new screenshots from your installed iPhone app, those remain the authoritative check for Safari-specific layout and touch behavior.
+```bash
+pip install playwright beautifulsoup4 sympy
+python -m playwright install chromium
+python -m http.server 8765
+# In another terminal:
+python tests/browser_smoke.py --url http://127.0.0.1:8765/
+python tests/review_browser.py --url http://127.0.0.1:8765/
+```
+
+The GitHub Actions workflow runs source validation, math regressions, symbolic cases, both browser suites, and layout screenshots. Find the results in GitHub **Actions → latest verification run → Artifacts → cow-v135-browser-review**. No repository secrets should be needed. External CDN loading may vary with network access and should be inspected in CI logs.
+
+## Device-level checks that still need human verification
+
+Open the deployed site on your iPhone, navigate all five global tabs, test a long fraction/exponent, the Functions overlay and search, graph pinch/pan, matrix disclosures, calculus scroll, unit swap and engineering tasks, offline mode, reconnection, and updating an existing home-screen installation. Inspect small-phone portrait and landscape orientation. User screenshots are the source of truth for Safari visual issues that Chromium cannot reproduce.

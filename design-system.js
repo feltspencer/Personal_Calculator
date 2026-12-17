@@ -23,7 +23,7 @@
  angleSetting.onclick=()=>{angle.click();syncAngle()};host.prepend(angleSetting);
  const exact=panel.querySelector('.engine15-exact');if(exact){const calc=$('calculator');const button=document.createElement('button');button.textContent='Exact';button.onclick=()=>{openPage('settings');exact.open=true;$('exactCalculate').click()};calc.querySelector('.calc-tools').append(button)}
  const update=document.createElement('button');update.textContent='Check for app update';const status=document.createElement('p');status.setAttribute('role','status');update.onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistration();if(!r)throw Error('Service worker unavailable');await r.update();status.textContent='Update check complete.'}catch(e){status.textContent=e.message}};host.append(update,status);
- const about=document.createElement('p');about.textContent='The Cow-culator · v1.29';host.append(about);
+ const about=document.createElement('p');about.textContent='The Cow-culator · v1.35';host.append(about);
  const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};
  const tabs=[...$('globalTabs').querySelectorAll('button')];const old=openPage;openPage=function(id){old(id);tabs.forEach(b=>{const active=b.dataset.root===groups[id];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});syncAngle()};tabs.forEach(b=>b.onclick=()=>openPage(b.dataset.root));
  $('openSettings').onclick=()=>openPage('settings');syncAngle();tabs[0].classList.add('active');tabs[0].setAttribute('aria-current','page');

@@ -1,6 +1,8 @@
 /* Limited offline fallback. This does not replace Math.js/SymPy. No eval/Function. */
 (function(){
-if(typeof window.math!=='undefined')return;
+// The workspace element id='math' can appear as window.math when the CDN is offline.
+// Require a functioning API, not merely a named DOM property.
+if(window.math && typeof window.math.evaluate==='function' && typeof window.math.compile==='function')return;
 const fn={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,exp:Math.exp,log:Math.log,ln:Math.log,log10:Math.log10,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max};
 function evaluate(source,scope={}){
  const src=String(source).trim().replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');

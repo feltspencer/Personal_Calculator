@@ -1,0 +1,1412 @@
+[
+  {
+    "group": "Exact",
+    "name": "1/3+1/6",
+    "expected": "1/2",
+    "actual": "1/2",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "0.1+0.2",
+    "expected": "3/10",
+    "actual": "3/10",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "2^3^2",
+    "expected": "512",
+    "actual": "512",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "-2^2",
+    "expected": "-4",
+    "actual": "-4",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "2^-3",
+    "expected": "1/8",
+    "actual": "1/8",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "(-2)^2",
+    "expected": "4",
+    "actual": "4",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "1e-20*1e20",
+    "expected": "1",
+    "actual": "1",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "1/0",
+    "expected": "throws",
+    "actual": "throws: Division by zero.",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "2+",
+    "expected": "throws",
+    "actual": "throws: Unexpected token undefined",
+    "pass": true
+  },
+  {
+    "group": "Exact",
+    "name": "0^0",
+    "expected": "1",
+    "actual": "1",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2+3*4",
+    "expected": 14,
+    "actual": "14",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2^3^2",
+    "expected": 512,
+    "actual": "512",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "-2^2",
+    "expected": -4,
+    "actual": "-4",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2^-3",
+    "expected": 0.125,
+    "actual": "0.125",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "3!^2",
+    "expected": 36,
+    "actual": "36",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2^3!",
+    "expected": 64,
+    "actual": "64",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "sin(pi/2)",
+    "expected": 1,
+    "actual": "1",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "log10(100)",
+    "expected": 2,
+    "actual": "2",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "sqrt(9)",
+    "expected": 3,
+    "actual": "3",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "1/0",
+    "expected": "throws",
+    "actual": "throws: Nonfinite or undefined real result",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "sqrt(-1)",
+    "expected": "throws",
+    "actual": "throws: Nonfinite or undefined real result",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2(3+4)",
+    "expected": 14,
+    "actual": "14",
+    "pass": true
+  },
+  {
+    "group": "Offline parser",
+    "name": "2+",
+    "expected": "throws",
+    "actual": "throws: Incomplete expression",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "polynomial",
+    "expected": 0.2,
+    "actual": "0.20000000000000057",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "sine",
+    "expected": 2,
+    "actual": "1.9999999999999993",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "reverse",
+    "expected": -0.3333333333333333,
+    "actual": "-0.3333333333331716",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "Gaussian",
+    "expected": 1.7724146965190426,
+    "actual": "1.7724146965190448",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "oscillatory",
+    "expected": 0.0013768112771231611,
+    "actual": "0.0013768112771230863",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "pole",
+    "expected": "throws",
+    "actual": "throws: Nonfinite integrand near x=0.",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "endpoint singularity",
+    "expected": 2,
+    "actual": "2",
+    "pass": true
+  },
+  {
+    "group": "Integration",
+    "name": "narrow peak",
+    "expected": 0.00001772453850905516,
+    "actual": "0.000017724538662281665",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #0",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #1",
+    "expected": 0,
+    "actual": "5.551115123125783e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #2",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #3",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #4",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #5",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #6",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #7",
+    "expected": 0,
+    "actual": "2.7755575615628914e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #8",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #9",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #10",
+    "expected": 0,
+    "actual": "8.673617379884035e-19",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #11",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #12",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #13",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #14",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #15",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #16",
+    "expected": 0,
+    "actual": "5.551115123125783e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #17",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #18",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "2x2 #19",
+    "expected": 0,
+    "actual": "5.551115123125783e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #0",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #1",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #2",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #3",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #4",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #5",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #6",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #7",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #8",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #9",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #10",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #11",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #12",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #13",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #14",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #15",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #16",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #17",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #18",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "3x3 #19",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #0",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #1",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #2",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #3",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #4",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #5",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #6",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #7",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #8",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #9",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #10",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #11",
+    "expected": 0,
+    "actual": "2.7755575615628914e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #12",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #13",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #14",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #15",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #16",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #17",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #18",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "4x4 #19",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #0",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #1",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #2",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #3",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #4",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #5",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #6",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #7",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #8",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #9",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #10",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #11",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #12",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #13",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #14",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #15",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #16",
+    "expected": 0,
+    "actual": "5.551115123125783e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #17",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #18",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "5x5 #19",
+    "expected": 0,
+    "actual": "5.551115123125783e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #0",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #1",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #2",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #3",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #4",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #5",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #6",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #7",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #8",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #9",
+    "expected": 0,
+    "actual": "2.42861286636753e-17",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #10",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #11",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #12",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #13",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #14",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #15",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #16",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #17",
+    "expected": 0,
+    "actual": "1.6653345369377348e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #18",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "6x6 #19",
+    "expected": 0,
+    "actual": "1.6653345369377348e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #0",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #1",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #2",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #3",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #4",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #5",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #6",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #7",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #8",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #9",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #10",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #11",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #12",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #13",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #14",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #15",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #16",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #17",
+    "expected": 0,
+    "actual": "5.551115123125783e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #18",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "7x7 #19",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #0",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #1",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #2",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #3",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #4",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #5",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #6",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #7",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #8",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #9",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #10",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #11",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #12",
+    "expected": 0,
+    "actual": "5.551115123125783e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #13",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #14",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #15",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #16",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #17",
+    "expected": 0,
+    "actual": "1.1102230246251565e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #18",
+    "expected": 0,
+    "actual": "4.440892098500626e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "8x8 #19",
+    "expected": 0,
+    "actual": "3.3306690738754696e-16",
+    "pass": true
+  },
+  {
+    "group": "Linear",
+    "name": "singular",
+    "expected": "throws",
+    "actual": "throws: No reliable unique solution; system is singular or nearly singular.",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "1,-3,2",
+    "expected": 0,
+    "actual": "2.220446049250313e-16",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "1,2,1",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "0,2,-4",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "1,0,1",
+    "expected": 0,
+    "actual": "0",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "1,100000000,1",
+    "expected": 0,
+    "actual": "1.4901161193847657e-16",
+    "pass": true
+  },
+  {
+    "group": "Quadratic",
+    "name": "underflow discriminant",
+    "expected": 2,
+    "actual": "2",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "1 ft to m",
+    "expected": 0.3048,
+    "actual": "0.3048",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "1 psi to Pa",
+    "expected": 6894.757293168,
+    "actual": "6894.757293168",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "5 m + 20 cm",
+    "expected": 5.2,
+    "actual": "5.2",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "2 N * 3 m",
+    "expected": 6,
+    "actual": "6",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "1 m to s",
+    "expected": "throws",
+    "actual": "throws: Incompatible units or dimensions.",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "1 in to cm",
+    "expected": 2.54,
+    "actual": "2.54",
+    "pass": true
+  },
+  {
+    "group": "Units",
+    "name": "1e308 km to m",
+    "expected": "throws",
+    "actual": "throws: SI quantity must be finite.",
+    "pass": true
+  },
+  {
+    "group": "ODE",
+    "name": "growth",
+    "expected": 2.718281828459045,
+    "actual": "2.7182821854418666",
+    "pass": true
+  },
+  {
+    "group": "ODE",
+    "name": "decay",
+    "expected": 0.006737946999085467,
+    "actual": "0.006737956142709695",
+    "pass": true
+  },
+  {
+    "group": "ODE",
+    "name": "reverse",
+    "expected": 1,
+    "actual": "1.0000002198472777",
+    "pass": true
+  },
+  {
+    "group": "ODE",
+    "name": "oscillator",
+    "expected": 1,
+    "actual": "0.9999992656277321",
+    "pass": true
+  },
+  {
+    "group": "ODE",
+    "name": "event",
+    "expected": 1,
+    "actual": "0.9999999999941792",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 1",
+    "expected": 1,
+    "actual": "0.9999999999999621",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 2",
+    "expected": 1,
+    "actual": "1.000000000014552",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 3",
+    "expected": 1,
+    "actual": "1",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 4",
+    "expected": 1,
+    "actual": "0.9999999928598603",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 5",
+    "expected": 1,
+    "actual": "0.9999998568091542",
+    "pass": true
+  },
+  {
+    "group": "Derivative",
+    "name": "exp order 6",
+    "expected": 1,
+    "actual": "0.999999058743318",
+    "pass": true
+  },
+  {
+    "group": "Limit",
+    "name": "sin(x)/x",
+    "expected": 1,
+    "actual": "0.9999999999999983",
+    "pass": true
+  },
+  {
+    "group": "Limit",
+    "name": "divergent 1/x^2",
+    "expected": "throws",
+    "actual": "throws: Limit not established; use symbolic limit",
+    "pass": true
+  },
+  {
+    "group": "Limit",
+    "name": "removable cancellation",
+    "expected": 0.5,
+    "actual": "0.49999999696126457",
+    "pass": true
+  },
+  {
+    "group": "Notation",
+    "name": "round carry",
+    "expected": {
+      "mantissa": 1,
+      "exponent": 3
+    },
+    "actual": "[object Object]",
+    "pass": true
+  },
+  {
+    "group": "Notation",
+    "name": "subnormal",
+    "expected": 0.005,
+    "actual": "0.0049505",
+    "pass": true
+  }
+]

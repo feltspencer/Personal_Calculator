@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     else:page.goto(args.url,wait_until='domcontentloaded',timeout=30000)
     page.wait_for_timeout(450)
     check('No uncaught initialization errors',lambda:require(not errors,errors))
-    check('Correct release and footer',lambda:require(page.evaluate("window.CowExperience?.release")=='1.29' and 'v1.29' in page.locator('#calculator .foot').inner_text(),'Release metadata mismatch'))
+    check('Correct release and footer',lambda:require(page.evaluate("window.CowExperience?.release")=='1.35' and 'v1.35' in page.locator('#calculator .foot').inner_text(),'Release metadata mismatch'))
     check('Keypad rendered',lambda:require(page.locator('#keydeck .key').count()>=35,'Keypad failed to mount'))
     check('Versioned MathML renderer',lambda:require(page.locator('#mathPreview math').count()==1,'MathML missing'))
     def math_test():

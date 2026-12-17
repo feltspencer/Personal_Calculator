@@ -1,14 +1,20 @@
 {
   "name": "The Cow-culator",
-  "version": "1.29",
-  "upgrade_from": "1.28",
-  "asset_revision": "1290",
-  "changes": [
-    "All functions listed without category switches",
-    "Explicit navigation badges",
-    "Standard X close button",
-    "Full workspace audit and roadmap"
-  ],
-  "math_tests": "201/201 JS, 6/6 symbolic",
-  "browser_tests": "9/9 Chromium embedded-source"
+  "version": "1.35",
+  "upgrade_from": "1.29",
+  "asset_revision": "1350",
+  "bundled_stages": ["1.30", "1.31", "1.32", "1.33", "1.34", "1.35"],
+  "new_runtime_file": "refinement.js",
+  "notable_fix": "Offline fallback engine initialization when a DOM element has id=math",
+  "source_change_strategy": "Cumulative patch over 1.29; no source filename version suffix",
+  "validation": {
+    "javascript_math": "201/201",
+    "symbolic_math": "6/6",
+    "chromium_smoke": "9/9",
+    "chromium_review": "16/16",
+    "unit_roundtrips": 158,
+    "viewport_workspaces": 40,
+    "live_http_chromium": "Blocked in this execution environment, enabled in GitHub Actions",
+    "physical_iphone": "Not performed"
+  }
 }

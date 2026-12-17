@@ -1,4 +1,4 @@
-/* The Cow-culator v1.29 — connected workflows and task-first touch controls.
+/* The Cow-culator v1.35 — connected workflows and task-first touch controls.
    Loads after the existing editors; preserves all original computation modules. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -160,10 +160,10 @@
  }
  // v1.26–1.27: preserve per-session view when switching between tabs, expose
  // version/connection diagnostics without injecting unrelated controls into workspaces.
- const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.29';footer.textContent='The Cow-culator · v1.29'}
- const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.22'))p.textContent=p.textContent.replace('v1.22','v1.29');
+ const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.35';footer.textContent='The Cow-culator · v1.35'}
+ const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.35'))p.textContent=p.textContent.replace('v1.35','v1.35');
    const diag=node('details','cow-diagnostics');diag.append(node('summary','','Application diagnostics'));
    const out=node('pre','cow-diag-output');diag.append(button('Check local assets',async()=>{const paths=['index.html','design-system.js','experience.js','engine.js','graph.js','sw.js'];const rows=[];for(const p of paths){try{const response=await fetch(p,{cache:'no-cache'});rows.push(`${p}: ${response.ok?'OK':'HTTP '+response.status}`)}catch(e){rows.push(`${p}: unavailable (${e.message})`)}}out.textContent=rows.join('\n')}),out);about.append(diag);
  }
- window.CowExperience={release:'1.29',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
+ window.CowExperience={release:'1.35',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
 })();

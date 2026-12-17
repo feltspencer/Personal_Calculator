@@ -262,3 +262,47 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 .cow-functions-sheet .cow-context-keys button.cow-destination:last-child{grid-column:auto}
 .cow-functions-sheet .cow-function-hint{margin:12px 0 4px;font-size:12px;color:#c9d7dc}
 @media(max-width:380px){.cow-functions-sheet .cow-context-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* v1.30-1.35: task-first refinements, contained and additive. */
+.cow-function-search{display:block;width:100%;background:#14232e;color:#f6fafb;border:1px solid #8095a2;border-radius:10px;font-size:16px;min-height:44px;padding:9px 12px;margin:5px 0 9px}
+.cow-function-search::placeholder{color:#a9bdc7}.cow-function-empty{font-size:14px;padding:8px;color:#e8c98d}.cow-function-section[hidden],.cow-context-keys button[hidden]{display:none!important}
+.cow-refine-details,.cow-graph-analyze,.cow-matrix-ops,.cow-matrix-dim,.cow-calculus-operations{border:1px solid #536977;border-radius:9px;background:#263845;padding:7px;margin:3px 0;flex:none;min-width:0}
+.cow-refine-details>summary,.cow-graph-analyze>summary,.cow-matrix-ops>summary,.cow-matrix-dim>summary,.cow-calculus-operations>summary{cursor:pointer;font-weight:750;list-style-position:inside;color:#e8f0f0;min-height:32px;align-content:center;font-size:13px}
+.cow-graph-analyze{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cow-graph-analyze>summary{grid-column:1/-1}.cow-graph-analyze:not([open]){display:block}
+.cow-graph-analyze button{min-width:0;padding:8px 2px;font-size:11px}
+.cow-matrix-ops #matActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+.cow-matrix-ops #matActions button{min-width:0;min-height:39px;white-space:normal}
+.cow-matrix-dim #matrixResize{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 0}
+.cow-matrix-dim #matrixResize button{min-height:36px;font-size:11px}
+.cow-calculus-operations .actions{display:flex;flex-wrap:wrap}
+.cow-calculus-operations button{min-height:40px}
+.cow-mini-math,.cow-fn-math{overflow-x:auto;white-space:nowrap;color:#203a31;background:#d4e1d0;border-radius:6px;padding:7px;min-width:0;max-width:100%;font-size:20px;flex:none}
+.cow-mini-math{margin:2px 0}.cow-fn-math{font-size:14px;flex-basis:100%;padding:4px;}
+.cow-fn-math math{font-size:16px}
+.cow-settings-note{font-size:13px;line-height:1.4;color:#b9ccd1}
+#graph .graphviewport{min-height:180px}
+#graph .graphbuttons button{min-height:36px}
+#matrix .matrix-workbench{min-height:0;max-height:min(62dvh,510px);overflow-y:auto}
+#matrix #matOutput{min-height:74px}
+#engineering>details>summary{min-height:43px;align-content:center}
+#calculator .lcd{isolation:isolate}
+#calculator .expr,#calculator #mathPreview{overflow-x:auto;min-width:0}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5c56a!important;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:400px){.cow-matrix-ops #matActions{grid-template-columns:repeat(2,minmax(0,1fr))}.cow-mini-math{font-size:18px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}#drawer{transition:none!important}}
+/* Prevent earlier grid/flex declarations from defeating native details closure. */
+.cow-matrix-ops:not([open]) > :not(summary),
+.cow-matrix-dim:not([open]) > :not(summary),
+.cow-graph-analyze:not([open]) > :not(summary),
+.cow-calculus-operations:not([open]) > :not(summary){display:none!important}
+/* Allow tool-heavy screens to scroll within the fixed tab shell. Without this,
+ * small phones and landscape mode hide controls below the viewport. */
+#app .workspace:not(#calculator){overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#app #graph{overflow-y:auto}
+/* Increase the tap area of action controls, without magnifying checkboxes/ranges. */
+#calculator .calc-tools button{min-height:42px}
+.cow-refine-details>summary,.cow-graph-analyze>summary,.cow-matrix-ops>summary,.cow-matrix-dim>summary,.cow-calculus-operations>summary{min-height:44px}
+#graph .graphbuttons button{min-height:42px}
+.cow-unit-panel .cow-swap{min-width:44px;min-height:44px}
