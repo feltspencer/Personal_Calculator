@@ -10,7 +10,7 @@ function refreshMathSelectors(){
  }
  updateMathSource();
 }
-function updateMathSource(){const c=Number($('calcSelect').value);if(Number.isInteger(c)&&functionStore[c])$('calcFn').value=functionStore[c].expr;const o=$('odeSelect').value;if(o!=='custom'&&functionStore[Number(o)])$('odeFn').value=functionStore[Number(o)].expr.replace(/\bx\b/g,'t');else if(o==='custom'){$('odeFn').readOnly=false;$('odeFn').value=$('odeFn').dataset.custom||'t-y'}$('odeFn').readOnly=o!=='custom'}
+function updateMathSource(){const c=Number($('calcSelect').value);if(Number.isInteger(c)&&functionStore[c])$('calcFn').value=functionStore[c].expr;const o=$('odeSelect').value;if(o!=='custom'&&functionStore[Number(o)])$('odeFn').value=functionStore[Number(o)].expr.replace(/\bx\b/g,'t');else if(o==='custom'){$('odeFn').value=$('odeFn').dataset.custom||'t-y'}$('odeFn').readOnly=true;$('odeFn').dataset.cowEditable=String(o==='custom')}
 $('calcSelect').addEventListener('change',updateMathSource);$('odeSelect').addEventListener('change',updateMathSource);
 $('odeFn').addEventListener('input',()=>{$('odeFn').dataset.custom=$('odeFn').value});
 const originalSave=saveFunctions;saveFunctions=function(){originalSave();refreshMathSelectors()};

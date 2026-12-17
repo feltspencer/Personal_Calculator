@@ -1,3 +1,8 @@
+## 2.1.2 — Self-contained input and table redesign
+- Shared modal input pad for numeric, text and expression fields; native typing disabled with readonly and inputmode=none. Dynamic inputs are protected, and ODE Custom mode no longer re-enables native input.
+- Table: AUTO bounded range, ASK individual values, sticky headers, color-coded columns, precise cell inspector, graph tracing, paging and full-range CSV. Persist ranges and manual values, include them in backup.
+- Preserve original graph and calculator workflows; bundle Math.js; update cache revision and tests.
+
 ## 2.1.1 — Button consistency
 - Unified visible UNDO/REDO text, CLEAR/DEL naming and destructive-edit colors.
 - Function editor: fixed edit strip, trig families in aligned color-coded rows, grouped roots and saved functions.

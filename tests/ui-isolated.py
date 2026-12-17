@@ -31,7 +31,7 @@ with sync_playwright() as p:
     exe=os.environ.get('CHROMIUM') or shutil.which('chromium')
     browser=p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    errors=[];page.on('pageerror',lambda e:errors.append(e.stack))
     page.set_content(str(s),wait_until='load')
     page.wait_for_function("typeof CowVariables==='object' && !!document.querySelector('#cowStartupStatus')")
     assert not errors,errors
@@ -58,6 +58,15 @@ with sync_playwright() as p:
         page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
     assert page.evaluate('ans')==14,page.evaluate("[expr,ans,document.getElementById('status').textContent]")
     print('PASS actual calculator button/action arithmetic')
+    def pad_fill(selector,value):
+        page.locator(selector).click()
+        assert page.locator('#cowInputPad').is_visible(),selector
+        page.locator('#cowInputPad [data-pad=CLEAR]').click()
+        for char in value:
+            name={'-':'−'}.get(char,char)
+            page.locator('#cowInputKeys button').filter(has_text=re.compile('^'+re.escape(name)+'$')).click()
+        page.locator('#cowInputPad [data-pad=DONE]').click()
+        assert not page.locator('#cowInputPad').is_visible()
     def key(face):
         page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
     faces=page.locator('#keydeck .face').all_text_contents();assert len(faces)==len(set(faces))==40
@@ -105,7 +114,7 @@ with sync_playwright() as p:
     assert page.evaluate('CalcLab17.commit()');assert page.evaluate("CalcLabMath.evaluate('h(3)').value")==3
     page.evaluate("functionStore[2].enabled=false;saveFunctions()")
     print('PASS nth-root keypad template and MathML in both editors; color groups; DEL/CLEAR/undo')
-    page.evaluate("openPage('table');document.getElementById('tableStart').value='2';document.getElementById('tableStep').value='1';generateTable()")
+    page.evaluate("CowTable.fromTrace(2)")
     assert page.locator('#tableOutput tbody tr').count()==15
     assert page.evaluate('CowTable.rows()[1][1]')==4
     print('PASS connected table and CSV data source')
@@ -161,15 +170,15 @@ with sync_playwright() as p:
     assert page.evaluate('CalcLab14Graph.lastDraw.series')==2
     page.get_by_role('button',name='Window',exact=True).click()
     assert page.locator('#graphSheet').is_visible()
-    page.locator('#graphDraftxmin').fill('10');page.get_by_role('button',name='Apply window').click()
+    pad_fill('#graphDraftxmin','10');page.get_by_role('button',name='Apply window').click()
     assert 'Minimum' in page.locator('#graphWindowStatus').text_content()
-    page.locator('#graphDraftxmin').fill('-5');page.get_by_role('button',name='Apply window').click()
+    pad_fill('#graphDraftxmin','-5');page.get_by_role('button',name='Apply window').click()
     assert page.evaluate('GraphUI.bounds.xmin')==-5 and not page.locator('#graphSheet').is_visible()
     print('PASS graph window overlay, invalid range rejection and exact apply')
     page.get_by_role('button',name='Analyze',exact=True).click();page.locator('#activeFn').select_option('0');page.locator('#graphAnalysisType').select_option('zero');page.locator('#graphAnalyze').click()
     assert page.locator('#graphAnalysisResults button').count()==2
     page.locator('#graphAnalysisResults button').first.click();assert not page.locator('#graphSheet').is_visible();assert abs(abs(page.evaluate('GraphUI.traceX'))-1)<1e-6
-    page.get_by_role('button',name='Go to…',exact=True).click();page.locator('#graphTraceExact').fill('2');page.get_by_role('button',name='Go to value').click()
+    page.get_by_role('button',name='Go to…',exact=True).click();pad_fill('#graphTraceExact','2');page.get_by_role('button',name='Go to value').click()
     assert abs(page.evaluate('CalcLab14Graph.lastDraw.trace.y')-3)<1e-8
     print('PASS root analysis, result selection and exact tracing')
     page.get_by_role('button',name='Functions',exact=True).click();page.get_by_role('button',name='Show Y2 on graph and table').click();assert page.evaluate('GraphUI.series.length')==1
@@ -186,6 +195,67 @@ with sync_playwright() as p:
         r=page.locator('#graphCanvas').bounding_box();assert r['height']>90 and r['width']>100,(w,h,r)
         assert page.evaluate("document.querySelector('#graph').scrollHeight<=document.querySelector('#graph').clientHeight+2"),(w,h)
     print('PASS plot viewport fit at five screen sizes')
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("openPage('table')")
+    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^Range$')).click()
+    pad_fill('#tableStart','0');pad_fill('#cowTableEnd','20');pad_fill('#tableStep','1')
+    page.get_by_role('button',name='APPLY RANGE',exact=True).click()
+    assert page.evaluate('CowTable.rows().length')==22
+    assert page.locator('#tableOutput tbody tr').count()==15
+    page.locator('#tableNext').click();assert page.locator('#tableOutput tbody tr').count()==6
+    assert page.locator('#tableNext').is_disabled()
+    page.locator('#tablePrev').click();assert page.locator('#tablePrev').is_disabled()
+    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^Range$')).click()
+    pad_fill('#tableStep','0');page.get_by_role('button',name='APPLY RANGE',exact=True).click()
+    assert 'nonzero' in page.locator('#cowTableSheet').text_content()
+    page.locator('#cowTableSheet header button').click();assert page.evaluate('CowTable.state().step')==1
+    print('PASS finite table range, paging, full CSV data and transactional invalid-range rejection')
+    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^AUTO$')).click()
+    assert page.locator('#tableOutput tbody tr').count()==0
+    page.get_by_role('button',name='ADD VALUE',exact=True).click();pad_fill('#cowTableAsk','2.5');page.locator('#cowTableSheet').get_by_role('button',name='ADD VALUE',exact=True).click()
+    assert page.evaluate('CowTable.rows()[1][0]')==2.5
+    assert page.evaluate('CowTable.rows()[1][1]')==15.625
+    page.locator('#tableOutput tbody tr td:nth-child(2) button').click()
+    assert '15.625' in page.locator('#cowTableSheet').text_content()
+    page.get_by_role('button',name='EDIT X / PARAMETER').click();pad_fill('#cowTableAsk','3');page.get_by_role('button',name='UPDATE VALUE').click()
+    assert page.evaluate('CowTable.rows()[1][1]')==27
+    page.locator('#tableOutput tbody tr td:nth-child(2) button').click();page.get_by_role('button',name='TRACE ON GRAPH').click()
+    assert page.evaluate('GraphUI.traceX')==3 and page.evaluate('page')=='graph'
+    page.evaluate('CowTable.fromTrace(4)');assert page.evaluate('CowTable.state().manual')==[3,4]
+    page.locator('#tableOutput tbody tr').last.locator('button').first.click();page.get_by_role('button',name='EDIT X / PARAMETER').click();page.get_by_role('button',name='REMOVE ROW').click()
+    assert page.evaluate('CowTable.state().manual')==[3]
+    assert page.evaluate("JSON.parse(localStorage.getItem('cow-table-view-v1')).manual[0]")==3
+    print('PASS ASK mode, cell precision, manual row editing/removal, graph trace and persistence')
+    page.evaluate("functionStore[0].expr='1/x';saveFunctions();CowTable.fromTrace(0)")
+    assert page.evaluate('CowTable.rows().at(-1)[1]') is None
+    page.evaluate("functionStore[0].expr='2';saveFunctions();CalcLab14Graph.setMode('polar');generateTable()")
+    assert page.evaluate('CowTable.rows()[0][0]')=='θ (rad)'
+    assert page.evaluate('CowTable.rows().at(-1).slice(1,4)')==[2,2,0]
+    page.evaluate("CalcLab14Graph.setMode('parametric');functionStore[0].expr='t|t^2';saveFunctions();generateTable()")
+    assert page.evaluate('CowTable.rows()[0][0]')=='t'
+    assert page.evaluate('CowTable.rows()[1].slice(1,3)')==[3,9]
+    page.evaluate("CalcLab14Graph.setMode('cartesian');openPage('engineering')")
+    print('PASS table undefined values, polar and parametric coordinate columns')
+    # Text entry through the app's own keyboard; no browser keyboard or fill().
+    page.evaluate("document.querySelector('#cowVarName').closest('details').open=true")
+    page.locator('#cowVarName').click();page.locator('#cowInputPad [data-pad=CLEAR]').click();page.locator('#cowInputPad [data-pad="layer:letters"]').click()
+    for char in 'v_test':page.locator('#cowInputKeys button').filter(has_text=re.compile('^'+re.escape(char)+'$')).click()
+    page.locator('#cowInputPad [data-pad=DONE]').click();assert page.locator('#cowVarName').input_value()=='v_test'
+    page.locator('#cowVarName').click();page.locator('#cowInputPad [data-pad=CLEAR]').click();page.locator('#cowInputPad [data-pad=CANCEL]').click();assert page.locator('#cowVarName').input_value()=='v_test'
+    assert page.evaluate("[...document.querySelectorAll('input:not([type]),input[type=text],input[type=number],textarea')].every(e=>e.readOnly)"),page.evaluate("[...document.querySelectorAll('input:not([type]),input[type=text],input[type=number],textarea')].filter(e=>!e.readOnly).map(e=>e.outerHTML)")
+    page.evaluate("let extraInput=document.createElement('input');extraInput.id='lateInput';document.body.append(extraInput)")
+    page.wait_for_function("document.getElementById('lateInput').readOnly && document.getElementById('lateInput').inputMode==='none'")
+    page.evaluate("document.getElementById('lateInput').remove()")
+    print('PASS application-wide readonly input audit, dynamic fields, alphabetic custom pad, and cancel')
+    for w,h in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
+        page.set_viewport_size({'width':w,'height':h});page.evaluate("openPage('table')")
+        assert page.evaluate("document.querySelector('#table').scrollHeight<=document.querySelector('#table').clientHeight+2"),(w,h)
+        assert page.locator('#tableOutput').bounding_box()['height']>40,(w,h)
+        page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^Range$')).click()
+        page.locator('#tableStart').click();assert page.locator('#cowInputPad').is_visible()
+        assert page.locator('#cowInputPad [data-pad=DONE]').is_visible()
+        page.locator('#cowInputPad [data-pad=CANCEL]').click();page.locator('#cowTableSheet header button').click()
+    print('PASS table workspace and nested keypad at five viewport sizes')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

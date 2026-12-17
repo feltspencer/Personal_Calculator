@@ -79,7 +79,7 @@
     const label=button.textContent.trim();if(['DONE','CLEAR','DEL'].includes(label))button.classList.add('fn-edit');
   });
   // Avoid app header/resize jumps when external numeric fields get focus; custom function editor never focuses a text input.
-  document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]),textarea'))document.body.classList.add('keyboard-open')});
+  document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]),textarea')&&!e.target.readOnly)document.body.classList.add('keyboard-open')});
   document.addEventListener('focusout',e=>{if(e.target.matches('input,textarea'))document.body.classList.remove('keyboard-open')});
   // Optional physical keyboard support without opening the iPhone system keyboard.
   document.addEventListener('keydown',event=>{

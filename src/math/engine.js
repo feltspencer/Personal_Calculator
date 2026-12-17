@@ -54,7 +54,7 @@ function rk45Step(f,t,y,h,inc){
  const k6=check(f(t+h,state([9017/3168,-355/33,46732/5247,49/176,-5103/18656],[k1,k2,k3,k4,k5])));inc();
  const high=state([35/384,0,500/1113,125/192,-2187/6784,11/84],[k1,k2,k3,k4,k5,k6]);
  const k7=check(f(t+h,high.slice()));inc();
- const low=state([5179/57600,0,7571/16695,393/640,-92097/339200,187/2110,1/40],[k1,k2,k3,k4,k5,k6,k7]);
+ const low=state([5179/57600,0,7571/16695,393/640,-92097/339200,187/2120,1/40],[k1,k2,k3,k4,k5,k6,k7]);
  if(high.some(x=>!Number.isFinite(x)))throw new MathError('ODE_DOMAIN','ODE state diverged.');
  return {y:high,err:high.map((v,i)=>v-low[i]),k1,k7}
 }
