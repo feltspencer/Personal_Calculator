@@ -1,2 +1,3 @@
-The Cow-culator v1.20
-Upgrade from v1.19: replace matching files from PATCH. No deletions or renames. Five global tabs; Math tools hub; Settings workspace; graph and table options grouped. Existing keypad and mathematical engines retained.
+The Cow-culator v1.22
+
+Upgrade from v1.20: replace patch files in repository root. No removals. Matrix layout, engineering accordion, expression transfer to Graph/Table/Calculus and back to Calculator. Transfers reuse or allocate a free function slot; never overwrite an occupied slot.

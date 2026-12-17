@@ -1,1 +1,1 @@
-v1.20: 201/201 original JavaScript assertions; 6/6 local SymPy cases. All JavaScript and inline scripts syntax checked; local HTML assets and existing IDs checked. Browser navigation blocked by environment; no runtime or device visual verification.
+v1.22: 201/201 original JavaScript assertions; 6/6 local SymPy cases. JS and inline syntax, HTML IDs and script references checked. Chromium file navigation blocked by administrator; browser interaction, visual layout, transfer and iPhone performance remain unverified. No performance benchmark performed.
