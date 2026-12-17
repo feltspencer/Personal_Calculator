@@ -1,4 +1,4 @@
-/* The Cow-culator v1.28 — connected workflows and task-first touch controls.
+/* The Cow-culator v1.29 — connected workflows and task-first touch controls.
    Loads after the existing editors; preserves all original computation modules. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -10,28 +10,46 @@
  // a compact strip above the keypad, never hidden replacements for number keys.
  const modes={Scientific:[['sin','sin('],['cos','cos('],['tan','tan('],['log','log10('],['ln','log(']],
  Algebra:[['x','x'],['x²','^2'],['xʸ','^'],['a/b','/'],['√','sqrt(']],
- Calculus:[['d/dx','calculus'],['∫','calculus'],['lim','calculus'],['Graph','graph'],['Table','table']],
- Engineering:[['π','pi'],['e','e'],['×10ⁿ','*10^'],['Units','engineering'],['Solve','engineering']]};
+ Calculus:[['Calculus','calculus'],['Graph','graph'],['Table','table']],
+ Engineering:[['π','pi'],['e','e'],['×10ⁿ','*10^'],['Tools','engineering']]};
  const calc=$('calculator');
  const bar=node('button','cow-functions-trigger','ƒ  More functions');bar.id='cowFunctionsTrigger';bar.type='button';
  bar.setAttribute('aria-haspopup','dialog');bar.setAttribute('aria-controls','cowFunctionsDialog');
  const sheet=node('dialog','cow-functions-sheet');sheet.id='cowFunctionsDialog';sheet.setAttribute('aria-label','More calculator functions');
- const sheetHeader=node('div','cow-sheet-header'),sheetTitle=node('strong','','Functions'),close=button('✕',()=>sheet.close(),'cow-sheet-close');close.setAttribute('aria-label','Close function drawer');
+ const sheetHeader=node('div','cow-sheet-header'),sheetTitle=node('strong','','All functions');
+ sheetTitle.id='cowFunctionsTitle';sheetTitle.tabIndex=-1;
+ sheet.setAttribute('aria-labelledby','cowFunctionsTitle');
+ const close=button('',()=>sheet.close(),'cow-sheet-close');close.setAttribute('aria-label','Close functions');close.title='Close functions';
+ close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>';
  sheetHeader.append(sheetTitle,close);
- const selectRow=node('div','cow-context-picks'),keys=node('div','cow-context-keys'),hint=node('p','cow-function-hint','Choose a function to insert it at your cursor.');
+ const groups=node('div','cow-function-groups');
+ const hint=node('p','cow-function-hint','Tap a symbol to insert it. Shortcuts marked \u2192 open another workspace.');
  const contextStatus=node('span','sr-only');contextStatus.setAttribute('aria-live','polite');
- sheet.append(sheetHeader,selectRow,keys,hint,contextStatus);document.body.append(sheet);
- let activeMode='Scientific';
- function drawModes(){selectRow.replaceChildren();keys.replaceChildren();Object.keys(modes).forEach(k=>{const b=button(k,()=>{activeMode=k;drawModes()});b.classList.toggle('chosen',k===activeMode);b.setAttribute('aria-pressed',String(k===activeMode));selectRow.append(b)});
-  modes[activeMode].forEach(([label,token])=>keys.append(button(label,()=>{
-   sheet.close();
-   if(['graph','table','calculus','engineering'].includes(token)){openPage(token);return;}
-   if(typeof window.CalcLabEditCursor?.insert==='function')window.CalcLabEditCursor.insert(token);
-   else action(token==='pi'?'π':token==='e'?'e':token);
-   contextStatus.textContent=label+' inserted';
-  })));
+ sheet.append(sheetHeader,groups,hint,contextStatus);document.body.append(sheet);
+ const sectionLabels={Scientific:'Scientific functions',Algebra:'Algebra & notation',Calculus:'Calculus & graph shortcuts',Engineering:'Engineering & constants'};
+ function addFunction(label,token,isLink){
+   const b=button(label+ (isLink?' \u2192':''),()=>{
+    sheet.close();
+    if(['graph','table','calculus','engineering'].includes(token)){openPage(token);return;}
+    if(typeof window.CalcLabEditCursor?.insert==='function')window.CalcLabEditCursor.insert(token);
+    else action(token==='pi'?'\u03c0':token==='e'?'e':token);
+    contextStatus.textContent=label+' inserted';
+   },isLink?'cow-destination':'cow-insertion');
+   b.setAttribute('aria-label',isLink?'Open '+label+' workspace':'Insert '+label);
+   return b;
  }
- bar.addEventListener('click',()=>{drawModes();sheet.showModal();});
+ function drawModes(){
+  groups.replaceChildren();
+  for(const [name,entries] of Object.entries(modes)){
+   const section=node('section','cow-function-section');
+   const title=node('h3','cow-function-category',sectionLabels[name]);
+   const keys=node('div','cow-context-keys');
+   for(const [label,token] of entries)keys.append(addFunction(label,token,['graph','table','calculus','engineering'].includes(token)));
+   section.append(title,keys);groups.append(section);
+  }
+ }
+ bar.addEventListener('click',()=>{drawModes();sheet.showModal();sheetTitle.focus({preventScroll:true});});
+ sheet.addEventListener('close',()=>bar.focus({preventScroll:true}));
  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
  calc.querySelector('.lcd').before(bar);drawModes();
  // SVG icons remain legible at iPhone scale; keyboard accessibility is preserved.
@@ -142,10 +160,10 @@
  }
  // v1.26–1.27: preserve per-session view when switching between tabs, expose
  // version/connection diagnostics without injecting unrelated controls into workspaces.
- const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.28';footer.textContent='The Cow-culator · v1.28'}
- const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.22'))p.textContent=p.textContent.replace('v1.22','v1.28');
+ const footer=calc.querySelector('.foot');if(footer){footer.dataset.release='1.29';footer.textContent='The Cow-culator · v1.29'}
+ const about=$('globalSettingsHost');if(about){for(const p of about.querySelectorAll('p'))if(p.textContent.includes('v1.22'))p.textContent=p.textContent.replace('v1.22','v1.29');
    const diag=node('details','cow-diagnostics');diag.append(node('summary','','Application diagnostics'));
    const out=node('pre','cow-diag-output');diag.append(button('Check local assets',async()=>{const paths=['index.html','design-system.js','experience.js','engine.js','graph.js','sw.js'];const rows=[];for(const p of paths){try{const response=await fetch(p,{cache:'no-cache'});rows.push(`${p}: ${response.ok?'OK':'HTTP '+response.status}`)}catch(e){rows.push(`${p}: unavailable (${e.message})`)}}out.textContent=rows.join('\n')}),out);about.append(diag);
  }
- window.CowExperience={release:'1.28',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
+ window.CowExperience={release:'1.29',modes:Object.keys(modes),unitCategories:Object.keys(catalog)};
 })();

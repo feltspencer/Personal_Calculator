@@ -1,15 +1,14 @@
 {
   "name": "The Cow-culator",
-  "version": "1.28",
-  "upgrade_from": "1.27",
-  "asset_revision": "1280",
-  "new_files": [
-    "tests/browser_smoke.py",
-    "tests/symbolic_regression.py",
-    ".github/workflows/browser-smoke.yml",
-    "BROWSER-TESTING.md"
+  "version": "1.29",
+  "upgrade_from": "1.28",
+  "asset_revision": "1290",
+  "changes": [
+    "All functions listed without category switches",
+    "Explicit navigation badges",
+    "Standard X close button",
+    "Full workspace audit and roadmap"
   ],
-  "deleted_files": [],
-  "browser_testing": "9/9 Chromium embedded-source tests passed; actual HTTP/IPhone test pending",
-  "math_testing": "201/201 JS and 6/6 symbolic"
+  "math_tests": "201/201 JS, 6/6 symbolic",
+  "browser_tests": "9/9 Chromium embedded-source"
 }

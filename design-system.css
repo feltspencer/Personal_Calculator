@@ -246,3 +246,19 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 .cow-functions-sheet .cow-transfer-body{position:static;display:grid;gap:8px;padding:9px 2px;box-shadow:none}
 .cow-functions-sheet .cow-transfer-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .cow-functions-sheet .cow-transfer-choices button{min-height:42px}
+
+/* v1.29: all function categories always visible; stable, accessible close control. */
+.cow-functions-sheet{max-height:min(76dvh,650px);overflow-y:auto;overscroll-behavior:contain;padding:14px 15px 17px;scrollbar-gutter:stable}
+.cow-sheet-header{position:sticky;top:-14px;z-index:2;padding:7px 0 10px;background:#263a46;margin-bottom:2px}
+.cow-sheet-header strong{font-size:19px;outline:none}
+.cow-functions-sheet button.cow-sheet-close{flex:0 0 44px;display:flex;align-items:center;justify-content:center;min-width:44px;max-width:44px;width:44px;min-height:44px;height:44px;padding:10px;margin:0;border-radius:12px;border:1px solid #849ba7;background:#405665;color:#fff;line-height:1}
+.cow-sheet-close svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;fill:none}
+.cow-function-groups{display:grid;gap:12px}
+.cow-function-section{min-width:0}
+.cow-function-category{margin:0 0 7px;font-size:13px;font-weight:750;letter-spacing:.03em;color:#e1eaf0}
+.cow-functions-sheet .cow-context-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cow-functions-sheet .cow-context-keys button{min-height:46px;overflow-wrap:anywhere;line-height:1.15;padding:6px 3px}
+.cow-functions-sheet .cow-context-keys button.cow-destination{background:#344c56;border-style:dashed;color:#ffe1ad}
+.cow-functions-sheet .cow-context-keys button.cow-destination:last-child{grid-column:auto}
+.cow-functions-sheet .cow-function-hint{margin:12px 0 4px;font-size:12px;color:#c9d7dc}
+@media(max-width:380px){.cow-functions-sheet .cow-context-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
