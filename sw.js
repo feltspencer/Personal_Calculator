@@ -1,23 +1,23 @@
-/* The Cow-culator 1.22: versioned files prevent old/new script mixtures.
+/* The Cow-culator 1.27: versioned files prevent old/new script mixtures.
    The local application is cached; the Math.js CDN remains optional; SymPy/Pyodide
    requires connectivity for first use. All cache replacements preserve localStorage. */
 'use strict';
-const CACHE = 'calclab-v1220';
-const REV = '?v=1220';
+const CACHE = 'calclab-v1270';
+const REV = '?v=1270';
 const SCRIPT_FILES = [
   'offline-core.js','editor.js','graph.js','advanced.js','core.js',
   'enhancements.js','workspace.js','foundation.js','foundation-bridge.js',
   'mathview.js','interaction.js','parameters.js','graph-interactions.js',
-  'engine.js','engine-integration.js'
+  'engine.js','engine-integration.js','experience.js'
 ];
 const STYLE_FILES = ['workspace.css','interface.css','engine.css'];
 const LOCAL = [
-  './','./index.html','./repair.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./apple-touch-icon.png?v=1220',
+  './','./index.html','./repair.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./apple-touch-icon.png?v=1270',
   './symbolic.py','./cas.worker.js','./sw.js',
   ...SCRIPT_FILES.map(f => './' + f + REV),
   ...STYLE_FILES.map(f => './' + f + REV),
-  './design-system.css?v=1220','./design-system.js?v=1220',
-  './function-editor.css?v=1220','./function-editor.js?v=1220'
+  './design-system.css?v=1270','./design-system.js?v=1270',
+  './function-editor.css?v=1270','./function-editor.js?v=1270'
 ];
 const MATH = 'https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 

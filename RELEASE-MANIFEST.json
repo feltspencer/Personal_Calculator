@@ -1,16 +1,10 @@
 {
-  "version": "1.22",
-  "base": "1.20",
-  "modified": [
-    "README.md",
-    "RELEASE-MANIFEST.json",
-    "TEST-REPORT.md",
-    "design-system.css",
-    "design-system.js",
-    "index.html",
-    "repair.html",
-    "sw.js"
-  ],
-  "added": [],
-  "removed": []
+  "name": "The Cow-culator",
+  "version": "1.27",
+  "upgrade_from": "1.22",
+  "cumulative_versions": ["1.23", "1.24", "1.25", "1.26", "1.27"],
+  "asset_revision": "1270",
+  "new_files": ["experience.js"],
+  "deleted_files": [],
+  "runtime_smoke_test": "not completed"
 }
