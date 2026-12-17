@@ -1,4 +1,4 @@
-# The Cow-culator 2.1.1
+# The Cow-culator 2.1.3
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -13,6 +13,8 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 
 ## What is new
 
+- **2.1.3 Graph / Table:** tap the active expression to edit functions; use → Table to collect a trace value into ASK without overwriting the AUTO range. Table tools are collected into an overlay. Explicit foreground/background colors fix the independent column and custom keypad. See `UX-REVIEW-2.1.3.md`.
+
 - **Calculator / Graph / Calculus / ODE:** existing interface and shared function slots retained. Numerical integration uses a smaller irregular initial partition and independent off-grid probes. Numerical differentiation checks one-sided slopes. Both numerical derivative buttons, both integral buttons, and both ODE solve buttons use cancellable workers with a 30-second timeout. The symbolic worker also has cancellation (45-second timeout). These checks reduce known false convergence, but finite sampling cannot prove correctness for arbitrary expressions.
 - **Engineering → Saved variables:** enter e.g. `v_R`, expression `1000`, then save. Use the variable from its Use button to insert it into the calculator, or use the Symbols layer of the function editor. Scalar variables are persisted and included in numerical worker snapshots. Symbolic CAS does not automatically substitute these names; use the CAS override or explicit expressions.
 - **Engineering → Engineering worksheets:** edit the sequential `v_name = expression` lines, calculate, save under a name, reload or export as CSV. RC circuit, voltage divider, projectile, solid-disk rotational dynamics and conduction templates included. The unit-aware RC template needs full Math.js; other templates use consistent SI inputs, and the projectile template requires RAD mode. Worksheets do not change the global named-variable store.
@@ -25,7 +27,7 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 ## File structure
 
 ```
-Cow-culator-2.0/
+Cow-culator-2.1.3/
 ├── index.html                 # main UI entrypoint
 ├── manifest.webmanifest       # install metadata
 ├── sw.js                      # release-scoped service worker

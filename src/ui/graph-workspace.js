@@ -69,7 +69,7 @@
 
   // Preserve all existing analysis controls; the explicit comparison function now matters.
   const analysis=panel('Analyze');
-  analysis.append(oldOptions.querySelector('.graphselectors'),$('graphAnalysis'),button('Slope / integral…',()=>show('Graph calculus')),$('graphPointSummary'));
+  analysis.append(make('p','hint','Choose a curve and operation, then find points in the visible window. Select a result to trace it.'),oldOptions.querySelector('.graphselectors'),$('graphAnalysis'),button('Slope / integral…',()=>show('Graph calculus')),$('graphPointSummary'));
   const kind=$('graphAnalysisType');kind.options[0].textContent='All points on active curve';kind.add(new Option('Y-intercept','y-intercept'));
   $('graphAnalyze').textContent='Find points in window';$('graphAnalyze').classList.add('plot-primary');
   const compareLabel=$('compareFn').closest('label');
@@ -127,11 +127,11 @@
 
   // Plot remains visible. The primary controls use two short rows rather than nested options.
   const nav=group(button('Functions',()=>show('Functions')),button('Table',()=>openPage('table')),button('Window',()=>show('Window')),button('Analyze',()=>show('Analyze')));nav.classList.add('plot-nav');
-  const top=make('div','plot-title'),modeTitle=make('strong','','PLOT');top.append(modeTitle,graphMode,button('Settings',()=>show('Plot settings')));
+  const top=make('div','plot-title'),modeTitle=make('strong','','PLOT');top.append(modeTitle,graphMode,button('Plot settings',()=>show('Plot settings')));
   const zoom=make('div','plot-zoom');$('graphZoomIn').textContent='+';$('graphZoomOut').textContent='−';$('graphFit').textContent='Fit';$('graphFit').setAttribute('aria-label','Fit plotted curves');zoom.append($('graphZoomIn'),$('graphZoomOut'),$('graphFit'));viewport.append(zoom);
   $('graphLeft').setAttribute('aria-label','Trace previous point');$('graphRight').setAttribute('aria-label','Trace next point');
-  const bottom=group($('graphLeft'),$('graphTrace'),$('graphRight'),button('Go to…',()=>show('Trace')),button('a, b',()=>show('Parameters')));bottom.classList.add('plot-bottom');
-  const selection=make('div','plot-selection');selection.id='graphSelection';const resultBox=make('div','plot-result');resultBox.append(selection,readout);
+  const bottom=group($('graphLeft'),$('graphTrace'),$('graphRight'),button('Go to…',()=>show('Trace')),button('Params',()=>show('Parameters')));bottom.classList.add('plot-bottom');
+  const selection=make('button','plot-selection');selection.type='button';selection.onclick=()=>show('Functions');selection.setAttribute('aria-label','Edit plotted functions');selection.id='graphSelection';const resultBox=make('div','plot-result');const send=button('→ Table',()=>controller.goToTable());send.className='plot-send';send.setAttribute('aria-label','Send trace point to table');resultBox.append(selection,readout,send);
   // Compatibility controls retain IDs used by the connected graph/table controllers, but are not displayed twice.
   const legacy=make('div');legacy.hidden=true;for(const id of ['graphZero','graphMin','graphMax','graphIntersect','graphTable','graphModeSwitch','graphFn','graphFn2','graphFn3',...boundsKeys])legacy.append($(id));
   root.replaceChildren(top,nav,viewport,legend,resultBox,bottom,legacy);
@@ -154,7 +154,7 @@
     }
     if(!legend.children.length)legend.append(make('span','hint','Use Functions to add a curve.'));
   }
-  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Y(x)',polar:'POLAR',parametric:'PARAMETRIC'})[controller.mode()]+' · PLOT';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();deferSave();}};
+  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Y(x)',polar:'POLAR',parametric:'PARAMETRIC'})[controller.mode()]+' · PLOT';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();send.disabled=!G.trace||!controller.point(G.series.find(s=>s.index===Number($('activeFn').value))||G.series[0]||{fn:()=>NaN},G.traceX);deferSave();}};
   const priorOpen=openPage;openPage=function(id){if(dialog.open)dismiss();priorOpen(id);if(page==='graph'&&id==='graph')G.draw();};
   let raf=0;window.addEventListener('resize',()=>{if(page==='graph'){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>G.draw());}});
   window.CowGraphWorkspace={show,dialog};

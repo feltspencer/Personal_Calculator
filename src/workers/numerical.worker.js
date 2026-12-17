@@ -1,6 +1,6 @@
 /* Isolated numerical engine; all inputs are structured data, never executable user code. */
 'use strict';self.window=self;
-const rev=new URL(self.location.href).searchParams.get('v')||'2120';
+const rev=new URL(self.location.href).searchParams.get('v')||'2130';
 importScripts('../../vendor/math-config.js?v='+rev,'../math/foundation.js?v='+rev,'../math/engine.js?v='+rev,'../math/core.js?v='+rev);
 let full=false;
 function initialize(useFull){if(useFull&&!full){importScripts(self.COW_MATH_LOCAL?'../../vendor/math.min.js?v='+rev:self.COW_MATH_URL);full=!!self.math&&!self.math.__offlineFallback;if(!full)throw Error('Math.js unavailable in worker')}

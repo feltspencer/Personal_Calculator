@@ -1,3 +1,9 @@
+## 2.1.3 — Graph/table usability and palette
+- Fix independent-variable column contrast; use shared palette and matching numeric/trig key colors in the custom input overlay.
+- Graph: direct trace-to-table action, tappable active expression, visible TRACE state, explicit Plot settings and Params labels.
+- Table: non-destructive trace collection in ASK, duplicate prevention, range summary, compact Tools overlay, function-column labels with expressions and disabled hidden curves, helpful empty states.
+- Update cache revision to 2130 and add UI regression checks.
+
 ## 2.1.2 — Self-contained input and table redesign
 - Shared modal input pad for numeric, text and expression fields; native typing disabled with readonly and inputmode=none. Dynamic inputs are protected, and ODE Custom mode no longer re-enables native input.
 - Table: AUTO bounded range, ASK individual values, sticky headers, color-coded columns, precise cell inspector, graph tracing, paging and full-range CSV. Persist ranges and manual values, include them in backup.

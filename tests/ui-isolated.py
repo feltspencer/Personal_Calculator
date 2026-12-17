@@ -115,8 +115,11 @@ with sync_playwright() as p:
     page.evaluate("functionStore[2].enabled=false;saveFunctions()")
     print('PASS nth-root keypad template and MathML in both editors; color groups; DEL/CLEAR/undo')
     page.evaluate("CowTable.fromTrace(2)")
-    assert page.locator('#tableOutput tbody tr').count()==15
+    assert page.locator('#tableOutput tbody tr').count()==1
     assert page.evaluate('CowTable.rows()[1][1]')==4
+    assert page.evaluate('CowTable.state().start')==-3 and page.evaluate('CowTable.state().end')==11
+    page.locator('#tableOutput tbody tr td:first-child button').click();page.get_by_role('button',name='EDIT X / PARAMETER').click();page.get_by_role('button',name='REMOVE ROW').click()
+    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^ASK$')).click()
     print('PASS connected table and CSV data source')
     page.evaluate("openPage('engineering');document.getElementById('cowVarName').value='v_R';document.getElementById('cowVarValue').value='1000';document.getElementById('cowVarSave').click();document.getElementById('cowSheetRun').click()")
     assert page.evaluate("CalcLabMath.evaluate('v_R*2').value")==2000
@@ -256,6 +259,26 @@ with sync_playwright() as p:
         assert page.locator('#cowInputPad [data-pad=DONE]').is_visible()
         page.locator('#cowInputPad [data-pad=CANCEL]').click();page.locator('#cowTableSheet header button').click()
     print('PASS table workspace and nested keypad at five viewport sizes')
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("functionStore[0].expr='x^2';saveFunctions();openPage('graph');GraphUI.trace=true;GraphUI.traceX=2;GraphUI.draw()")
+    page.get_by_role('button',name='Send trace point to table').click()
+    assert page.evaluate('page')=='table' and page.evaluate('CowTable.state().manual.includes(2)')
+    assert page.evaluate('CowTable.state().start')==0 and page.evaluate('CowTable.state().end')==20
+    page.evaluate('CowTable.fromTrace(2)');assert page.evaluate('CowTable.state().manual.filter(x=>x===2).length')==1
+    assert page.locator('#tableOutput tbody td:first-child button').first.evaluate('(e)=>getComputedStyle(e).color')=='rgb(239, 244, 244)'
+    assert page.locator('#tableOutput tbody td:nth-child(2) button').first.evaluate('(e)=>getComputedStyle(e).color')=='rgb(23, 54, 46)'
+    page.get_by_role('button',name='Tools…').click();assert page.locator('#cowTableCSV').is_visible();page.locator('#cowTableSheet header button').click()
+    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^Range$')).click();page.locator('#tableStart').click()
+    assert page.locator('#cowInputKeys [data-pad="7"]').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(232, 235, 226)'
+    assert page.locator('#cowInputPad [data-pad="CLEAR"]').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(118, 83, 62)'
+    page.locator('#cowInputPad [data-pad=CANCEL]').click();page.locator('#cowTableSheet header button').click()
+    print('PASS trace transfer preserves AUTO range and deduplicates ASK; table cell contrast and keypad palette; tools overlay')
+    page.evaluate("functionStore.forEach(f=>f.enabled=false);saveFunctions();generateTable()")
+    assert page.locator('#tableOutput thead th').count()==1
+    assert 'No function columns' in page.locator('#tableLegend').text_content()
+    page.locator('#tableOutput tbody td:first-child button').first.click();assert page.get_by_role('button',name='TRACE ON GRAPH').is_disabled()
+    page.locator('#cowTableSheet header button').click()
+    print('PASS empty function selection remains usable and invalid graph transfer disabled')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()
