@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "base": "1.22",
   "milestones": [
     "1.23",
@@ -8,10 +8,10 @@
     "1.30",
     "2.0"
   ],
-  "revision": "2011",
+  "revision": "2020",
   "distribution": "complete source tree",
-  "mathjs": "13.2.0 CDN by default; optional local installation via tools/install-mathjs.py",
+  "mathjs": "13.2.0 bundled locally",
   "sympy": "on-demand Pyodide",
-  "verified": "70 targeted cases/check groups, including isolated Chromium UI; HTTP delivery and iPhone unverified.",
+  "verified": "See TEST-REPORT-2.0.2.md",
   "asset_manifest": "asset-manifest.json"
 }

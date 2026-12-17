@@ -85,7 +85,7 @@
   document.addEventListener('keydown',event=>{
     if(page!=='calculator'||event.metaKey||event.ctrlKey||event.altKey||event.target.closest('input,textarea,select,button'))return;
     const key=event.key,map={'Enter':'ENTER','Backspace':'DEL','Escape':'CLEAR','*':'×','/':'÷','-':'−'};
-    if(/^[0-9.+^()]$/.test(key)||key in map){event.preventDefault();action(map[key]||key)}
+    if(/^[0-9x.+^(),]$/.test(key)||key in map){event.preventDefault();action(map[key]||key)}
   });
   // Service worker update prompt. Never reload mid-calculation without a user click.
   if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{el('updateBanner').hidden=true});el('applyUpdate').onclick=()=>location.reload()}

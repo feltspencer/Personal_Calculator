@@ -182,3 +182,10 @@ math [data-active=true]{background:#e5bc72;color:#17232a;border-radius:3px}math 
 @media (max-height:740px){#calculator .keydeck{min-height:310px;gap:4px;padding-block:4px}#calculator .lcd{flex-basis:clamp(78px,15dvh,120px)}}
 @media (orientation:landscape) and (max-height:520px){#app{height:100dvh;min-height:0}#calculator.active,.workspace.active{min-height:0;overflow-y:auto}html,body{overflow:hidden}}
 #recoveryWarning[hidden]{display:none!important}#recoveryWarning:not([hidden]){position:fixed;z-index:100;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;padding:10px;background:#6b2525;color:#fff;border-radius:8px;font-size:13px;max-height:35vh;overflow:auto}#recoveryWarning a{color:#fff;text-decoration:underline}
+/* Main keypad consolidation and in-calculator tools */
+#calculator .math-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#cowCalcTools{flex:0 0 auto;padding:8px;border:1px solid #687783;border-radius:8px;margin:4px 0;background:#253440;color:#f0f4f6}
+#cowCalcTools[hidden],#cowCalcTools [hidden],.cow-legacy-numerical{display:none!important}
+.cow-calc-heading,.cow-calc-actions{display:flex;align-items:center;gap:5px;justify-content:space-between;margin-bottom:6px}
+#cowCalcMenu,#cowCalcLetters,.cow-calc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+#cowCalcLetters{grid-template-columns:repeat(4,minmax(0,1fr))}#cowCalcTools button{min-height:38px;font-size:12px;overflow-wrap:anywhere}#cowCalcTools input,#cowCalcTools select{width:100%;min-width:0}#cowCalcMessage{white-space:pre-wrap;font-size:13px;margin:6px 0}

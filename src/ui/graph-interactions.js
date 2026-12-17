@@ -48,7 +48,7 @@ function syncSliders(){const v=window.CalcLab13Params?.values?.()||{a:1,b:1};for
 const priorCompile=G.compile;
 G.compile=function(){priorCompile.call(this);if(mode()==='cartesian')return;
  const F=window.CalcFoundation;const defs=functionStore;const lib=math;
- const engine=F.engine({math:lib,functions:defs,angle:'RAD',scope:{Ans:ans,M:memory,...(window.CalcLab13Params?.scope()||{}),...(window.CowVariables?.scope()||{})}});
+ const engine=F.engine({math:lib,functions:defs,angle:'RAD',scope:{Ans:ans,...(window.CalcLab13Params?.scope()||{}),...(window.CowVariables?.scope()||{})}});
  const evaluate=(source,u)=>{try{const v=engine.evaluate(source,{scope:{x:u,t:u}});return v.kind==='number'?v.value:NaN}catch{return NaN}};
  this.series=this.series.map(s=>{const parts=mode()==='parametric'&&s.text.includes('|')?s.text.split('|'):null;
  return {...s,fn:u=>evaluate(parts?parts[1]:s.text,u),paramX:parts?u=>evaluate(parts[0],u):null};});

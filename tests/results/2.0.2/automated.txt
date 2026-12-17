@@ -1,0 +1,96 @@
+PASS unique HTML IDs
+PASS HTML scripts/styles/icons exist and are precached
+PASS cache manifest files and revisions
+PASS asset content checksums
+PASS native ES module imports and cache keys
+PASS JavaScript syntax checks
+6 static tests passed
+PASS polynomial integral
+PASS reverse integral
+PASS oscillation does not report 1
+PASS endpoint singularity
+PASS smooth integral
+PASS cusp rejected
+PASS smooth derivative
+PASS ODE exponential
+PASS ODE event
+PASS exact rational
+PASS linear solve
+PASS unit conversion
+PASS recursive functions rejected
+13 tests passed
+PASS cross product and dot product
+PASS zero vector has undefined angle
+PASS phasor rectangular multiplication
+PASS phasor division and polar angle
+PASS zero phasor division rejected
+PASS RC Bode cutoff
+PASS Bode rejects invalid denominator
+PASS nonlinear Newton solve
+PASS nonlinear no real root rejected
+PASS independent uncertainty propagation
+PASS worksheet sequential formula evaluation and persistent variables
+PASS duplicate worksheet names rejected
+PASS worksheet forbidden identifier rejected
+PASS invalid number list rejected
+PASS CSV escapes delimiters and neutralizes formula cells
+PASS backup round trip preserves unrelated storage
+PASS malformed backup is rejected without writes
+PASS calculator-letter variable backup round trip
+18 tests passed
+PASS worker imports and integrates
+PASS degree angle snapshot
+PASS function and named-variable snapshot
+PASS worker cusp error
+PASS singular endpoint via worker
+PASS worker ODE
+PASS two-state worker ODE
+PASS worker invalid expression
+PASS stored x shadowed by calculus independent variable
+PASS other stored variables retained during numerical calculus
+PASS numerical limit
+PASS bracketed root and pole rejection
+12 worker VM tests passed; browser transport not exercised
+PASS worker imports and integrates
+PASS degree angle snapshot
+PASS function and named-variable snapshot
+PASS worker cusp error
+PASS singular endpoint via worker
+PASS worker ODE
+PASS two-state worker ODE
+PASS worker invalid expression
+PASS stored x shadowed by calculus independent variable
+PASS other stored variables retained during numerical calculus
+PASS numerical limit
+PASS bracketed root and pole rejection
+12 worker VM tests passed; browser transport not exercised
+PASS install caches every required release asset
+PASS activation preserves unrelated caches
+PASS offline navigation served from cache
+PASS all precached assets available with network off
+PASS cache-first versioned asset even when online
+PASS incomplete release install rejected without a partial cache
+PASS wrong-content asset rejected even with HTTP 200
+PASS online repair bypasses cached repair
+8 service-worker simulation tests passed
+PASS differentiate
+PASS indefinite integral
+PASS definite integral
+PASS Laplace transform
+PASS inverse Laplace transform
+PASS partial fraction decomposition
+PASS two-sided limit disagreement
+PASS unsafe expression rejected
+8 tests passed (native Python/SymPy, not Pyodide browser runtime)
+PASS classic scripts, engineering ES modules and startup checks
+PASS five visible navigation icons, navigation and selected state
+PASS cursor insertion, undo, redo, multi-character tokens and invalidation after new edit
+PASS actual calculator button/action arithmetic
+PASS unique main keypad, direct RAD/DEG toggle, STO and ALPHA variable evaluation and persistence
+PASS numerical panel job/Ans contract and symbolic-only Math calculus interface
+PASS function editor undo/redo, save and shared evaluator
+PASS connected table and CSV data source
+PASS saved engineering variables and worksheet through UI
+PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers
+PASS five viewport sizes, all five workspaces; keypad scrolls without hiding navigation
+PASS no uncaught JavaScript errors in isolated UI run

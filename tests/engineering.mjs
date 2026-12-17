@@ -18,4 +18,11 @@ test('CSV escapes delimiters and neutralizes formula cells',()=>assert.equal(csv
 const store=(initial={})=>{const m=new Map(Object.entries(initial));return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 test('backup round trip preserves unrelated storage',()=>{const a=store({'cow-variables-v1':'{"v_R":1000}','unrelated':'keep'}),b=store({'unrelated':'other'});const snap=snapshot(a);assert.equal(Object.keys(snap.entries).length,1);assert.equal(restore(b,snap),1);assert.equal(b.getItem('cow-variables-v1'),'{"v_R":1000}');assert.equal(b.getItem('unrelated'),'other')});
 test('malformed backup is rejected without writes',()=>{const a=store({'cow-variables-v1':'{}'});assert.throws(()=>restore(a,{format:'cow-culator-backup',version:1,entries:{'cow-variables-v1':'{"v_A":1}','calclab-table-visible':'null'}}));assert.equal(a.getItem('cow-variables-v1'),'{}')});
+// New variable aliases must survive backup validation as well as ordinary storage.
+{
+ const data=new Map([['cow-variables-v1',JSON.stringify({x:5,A:25,v_R:1000})]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const saved=snapshot(storage);data.clear();restore(storage,saved);assert.deepEqual(JSON.parse(data.get('cow-variables-v1')),{x:5,A:25,v_R:1000});console.log('PASS calculator-letter variable backup round trip');count++;
+}
+
 console.log(count+' tests passed');

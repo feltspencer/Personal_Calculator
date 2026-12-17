@@ -22,7 +22,7 @@
  function syncAngle(){angleSetting.textContent='Angle mode: '+(rad?'Radians':'Degrees')}
  angleSetting.onclick=()=>{angle.click();syncAngle()};host.prepend(angleSetting);
  const exact=panel.querySelector('.engine15-exact');if(exact){const calc=$('calculator');const button=document.createElement('button');button.textContent='Exact';button.onclick=()=>{openPage('settings');exact.open=true;$('exactCalculate').click()};calc.querySelector('.calc-tools').append(button)}
- const about=document.createElement('p');about.textContent='The Cow-culator · v2.0.1';host.append(about);
+ const about=document.createElement('p');about.textContent='The Cow-culator · v2.0.2';host.append(about);
  const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};
  const tabs=[...$('globalTabs').querySelectorAll('button')];const old=openPage;openPage=function(id){old(id);tabs.forEach(b=>{const active=b.dataset.root===groups[id];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});syncAngle()};tabs.forEach(b=>b.onclick=()=>openPage(b.dataset.root));
  $('openSettings').onclick=()=>openPage('settings');syncAngle();tabs[0].classList.add('active');tabs[0].setAttribute('aria-current','page');
@@ -45,7 +45,7 @@
  function save(){const s=source();let i=functionStore.findIndex(f=>f.expr===s);if(i>=0&&!functionStore[i].enabled){functionStore[i].enabled=true;saveFunctions()}if(i<0){i=functionStore.findIndex(f=>!f.expr.trim());if(i<0)throw Error('All function slots are occupied. Clear a slot first.');functionStore[i].expr=s;functionStore[i].enabled=true;saveFunctions()}return i}
  add('Graph expression',()=>{save();openPage('graph')});
  add('Table of values',()=>{save();openPage('table')});
- add('Calculus',()=>{const i=save();openPage('calculus');$('calcSelect').value=String(i);updateMathSource()});
+ add('Symbolic calculus',()=>{const i=save();openPage('calculus');$('calcSelect').value=String(i);updateMathSource()});
  const back=document.createElement('button');back.type='button';back.textContent='Use in calculator';back.onclick=()=>{const s=$('calcFn').value;if(!s.trim())return;expr=s;window.CalcLabEditCursor.toEnd();persist();openPage('calculator')};$('calcFn').closest('label').after(back);
  // Do not highlight a destination if the function editor cancels navigation.
  const previous=openPage;openPage=function(id){const r=previous(id);const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};$('globalTabs').querySelectorAll('button').forEach(b=>{const active=b.dataset.root===groups[page];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});return r};

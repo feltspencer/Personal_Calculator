@@ -58,6 +58,30 @@ with sync_playwright() as p:
         page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
     assert page.evaluate('ans')==14,page.evaluate("[expr,ans,document.getElementById('status').textContent]")
     print('PASS actual calculator button/action arithmetic')
+    def key(face):
+        page.locator('#keydeck .key').filter(has=page.locator('.face',has_text=re.compile('^'+re.escape(face)+'$'))).click()
+    faces=page.locator('#keydeck .face').all_text_contents();assert len(faces)==len(set(faces))==40
+    assert not set(faces)&{'M','M+','M-','xʸ','sqrt'}
+    assert faces.count('√')==faces.count('^')==1
+    mode=page.evaluate('rad');key('RAD' if mode else 'DEG');assert page.evaluate('rad')!=mode;key('DEG' if mode else 'RAD');assert page.evaluate('rad')==mode
+    page.evaluate("action('CLEAR');insert('3+2')");key('STO');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^x$')).click()
+    assert page.evaluate('CowVariables.scope().x')==5
+    page.evaluate("action('CLEAR')");key('x');key('^');key('2');key('ENTER');assert page.evaluate('ans')==25
+    key('STO');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^A$')).click();assert page.evaluate('CowVariables.scope().A')==25
+    page.evaluate("action('CLEAR')");key('ALPHA');page.locator('#cowCalcLetters button').filter(has_text=re.compile('^A = 25$')).click();key('ENTER');assert page.evaluate('ans')==25
+    assert page.evaluate("JSON.parse(localStorage.getItem('cow-variables-v1')).x")==5
+    print('PASS unique main keypad, direct RAD/DEG toggle, STO and ALPHA variable evaluation and persistence')
+    page.evaluate("action('CLEAR');insert('x^2')");key('SPECIAL');assert not set(page.locator('#cowCalcMenu button').all_text_contents())&{'sin','cos','tan','√','^'}
+    page.get_by_role('button',name='∫ definite',exact=True).click();assert page.locator('#cowCalcExpression').input_value()=='x^2'
+    # Browser UI contract tested with a deterministic worker response; actual worker code tested separately in VM.
+    page.evaluate("window.CowNumeric.run=async job=>{window.lastCalcJob=job;return {value:1/3,error:1e-12}}")
+    page.locator('#cowCalcRun').click();page.wait_for_function("Math.abs(ans-1/3)<1e-12")
+    assert page.evaluate('lastCalcJob.operation')=='integrate';assert page.evaluate('JSON.parse(lastCalcJob.scopeJSON).x')==5
+    page.locator('#cowCalcUse').click();assert page.evaluate('expr')=='Ans';assert abs(page.evaluate('ans')-1/3)<1e-12
+    page.evaluate("openPage('calculus')");assert not page.locator('#integrate').is_visible();assert not page.locator('#deriveAt').is_visible();assert page.locator('#derive').is_visible();assert page.locator('#casRun').is_visible()
+    print('PASS numerical panel job/Ans contract and symbolic-only Math calculus interface')
+    page.evaluate("openPage('calculator')")
+
     page.evaluate("openPage('functions');CalcLab17.edit(0);CalcLab17.key('CLEAR');CalcLab17.key('x');CalcLab17.key('^');CalcLab17.key('2');CalcLab17.key('UNDO');CalcLab17.key('REDO')")
     assert page.evaluate('CalcLab17.draft()')=='x^2';assert page.evaluate('CalcLab17.commit()')
     assert page.evaluate("CalcLabMath.evaluate('f(3)').value")==9

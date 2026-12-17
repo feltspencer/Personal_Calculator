@@ -43,22 +43,18 @@ const colors=['#318bd0','#d16e54','#5fae85','#a28cd9','#d5a551','#83b6c5'];
 const names=['f(x)','g(x)','h(x)','Y₄(x)','Y₅(x)','Y₆(x)'];
 const labels=['Y₁','Y₂','Y₃','Y₄','Y₅','Y₆'];
 let view='library',slot=0,draft='',cursor=0,layer='numbers',undo=[],redo=[];
+const common=[['⌫','DEL','edit'],['◀','◀','nav'],['▶','▶','nav']];
 const layouts={
- numbers:[['7','7','num'],['8','8','num'],['9','9','num'],['÷','/','op'],['⌫','DEL','edit'],
-          ['4','4','num'],['5','5','num'],['6','6','num'],['×','*','op'],['(','(','op'],
-          ['1','1','num'],['2','2','num'],['3','3','num'],['−','-','op'],[')',')','op'],
-          ['0','0','num'],['.','.','num'],['x','x','var'],['+','+','op'],['xʸ','^','op'],
-          ['π','pi','var'],['e','e','var'],['t','t','var'],['◀','◀','nav'],['▶','▶','nav']],
+ numbers:[['7','7','num'],['8','8','num'],['9','9','num'],['÷','/','op'],['(','(','op'],
+ ['4','4','num'],['5','5','num'],['6','6','num'],['×','*','op'],[')',')','op'],
+ ['1','1','num'],['2','2','num'],['3','3','num'],['−','-','op'],['xʸ','^','op'],
+ ['0','0','num'],['.','.','num'],['x','x','var'],['+','+','op'],[',',',','op']],
  functions:[['sin','sin(','func'],['cos','cos(','func'],['tan','tan(','func'],['log₁₀','log10(','func'],['ln','log(','func'],
-            ['asin','asin(','func'],['acos','acos(','func'],['atan','atan(','func'],['√','sqrt(','func'],['abs','abs(','func'],
-            ['exp','exp(','func'],['f(','f(','func'],['g(','g(','func'],['h(','h(','func'],['!','!','op'],
-            ['a','a','var'],['b','b','var'],['t','t','var'],['y','y','var'],['|','|','op'],
-            [',',',','op'],['(', '(','op'],[')',')','op'],['◀','◀','nav'],['▶','▶','nav']],
- symbols:[['a/b','FRAC','op'],['xʸ','POWER','op'],['√','ROOT','func'],['³√','^(1/3)','func'],['1/x','1/(','func'],
-          ['π','pi','var'],['e','e','var'],['x','x','var'],['t','t','var'],['y','y','var'],
-          ['a','a','var'],['b','b','var'],['abs','abs(','func'],['exp','exp(','func'],['^','^','op'],
-          ['−','-','op'],['+','+','op'],['/','/','op'],['*','*','op'],['⌫','DEL','edit'],
-          [',',',','op'],['|','|','op'],['(', '(','op'],['◀','◀','nav'],['▶','▶','nav']]
+ ['asin','asin(','func'],['acos','acos(','func'],['atan','atan(','func'],['√','sqrt(','func'],['abs','abs(','func'],
+ ['exp','exp(','func'],['f(','f(','func'],['g(','g(','func'],['h(','h(','func'],['!','!','op'],
+ ['sinh','sinh(','func'],['cosh','cosh(','func'],['tanh','tanh(','func'],['floor','floor(','func'],['ceil','ceil(','func']],
+ symbols:[['a/b','FRAC','op'],['³√','cbrt(','func'],['1/x','1/(','func'],['π','pi','var'],['e','e','var'],
+ ['t','t','var'],['y','y','var'],['a','a','var'],['b','b','var'],['|','|','op'],['i','i','var'],['Ans','Ans','var']]
 };
 function show(next){view=next;for(const [name,id] of [['library','cl17Library'],['edit','cl17Editor'],['extras','cl17Extras']])$(id).hidden=name!==next;
  section.dataset.cl17View=next;}
@@ -108,12 +104,12 @@ function key(token){if(token==='UNDO'){historyStep('undo');return}if(token==='RE
  draft=next.text;cursor=next.cursor;render();}
 function historyStep(which){const from=which==='undo'?undo:redo,to=which==='undo'?redo:undo;if(!from.length)return;
  to.push({text:draft,cursor});const old=from.pop();draft=old.text;cursor=old.cursor;render()}
-function buildKeys(){const host=$('cl17Keys');host.replaceChildren();layouts[layer].forEach(([label,token,kind])=>{
+function buildKeys(){const host=$('cl17Keys');host.replaceChildren();[...layouts[layer],...common].forEach(([label,token,kind])=>{
  const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.className='cl17-key cl17-'+kind;
  btn.dataset.key=token;btn.setAttribute('aria-label',`Insert ${label}`);if(token==='DEL')btn.setAttribute('aria-label','Delete previous character');
  if(token==='◀'||token==='▶')btn.setAttribute('aria-label',token==='◀'?'Move cursor left':'Move cursor right');
  btn.onclick=()=>key(token);host.append(btn)
- });if(layer==='symbols')for(const name of Object.keys(window.CowVariables?.scope()||{})){const b=document.createElement('button');b.type='button';b.className='cl17-key cl17-var';b.textContent=name;b.setAttribute('aria-label','Insert variable '+name);b.onclick=()=>key(name);host.append(b)}document.querySelectorAll('#cl17Editor [data-cl17-layer]').forEach(btn=>{
+ });if(layer==='symbols')for(const name of Object.keys(window.CowVariables?.scope()||{}).filter(name=>!['x','y','t'].includes(name))){const b=document.createElement('button');b.type='button';b.className='cl17-key cl17-var';b.textContent=name;b.setAttribute('aria-label','Insert variable '+name);b.onclick=()=>key(name);host.append(b)}document.querySelectorAll('#cl17Editor [data-cl17-layer]').forEach(btn=>{
  const selected=btn.dataset.cl17Layer===layer;btn.classList.toggle('selected',selected);btn.setAttribute('aria-selected',String(selected));
  });}
 function commit(){const error=lint(draft);if(error){$('cl17Notice').textContent=error;$('cl17Notice').dataset.invalid='true';return false}

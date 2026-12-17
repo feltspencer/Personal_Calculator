@@ -1,3 +1,11 @@
+# 2.0.2 — Keypad and calculus cleanup
+
+- Consolidated main keypad and function editor layers; direct x, STO and RAD/DEG toggle.
+- Persistent ALPHA variable chooser, shared with Engineering and backup/restore.
+- Numerical derivative, integral, limit and bracketed root from SPECIAL on the main calculator; results in Ans.
+- Symbolic-only calculus workspace with local symbolic derivative/simplification retained.
+- Bundled local Math.js from the supplied baseline; updated cache revision and regression tests.
+
 # Cow-culator development milestones
 
 ## 1.23 — mathematical reliability
