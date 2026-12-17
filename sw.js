@@ -1,6 +1,6 @@
 /* Cow-culator: release-scoped, cache-first app shell. Updates wait for old clients to close. */
 'use strict';
-const REV='2030', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
+const REV='2100', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
 const MATH='https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
 const absolute=u=>new URL(u,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

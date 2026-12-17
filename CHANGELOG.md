@@ -1,3 +1,9 @@
+## 2.1.0 — Plot-first graph workspace
+- Full-height plot with compact controls, modal function list, exact window, analysis, settings and trace tools.
+- Six curve selectors, direct touch tracing and panning, pinch zoom, persisted window, and live parameters.
+- Tangent and signed-integral annotations with scope-change invalidation.
+- Graph/table/function editor integration retained; bundled Math.js unchanged.
+
 ## 2.0.3 — Overlay menus and viewport-fit calculator
 - Modal SPECIAL, STO and ALPHA; automatic dismissal on successful selection, explicit close, backdrop and Escape.
 - Move transfer destinations and fraction template into SPECIAL; remove visible slot-jump buttons from calculator and function editor.

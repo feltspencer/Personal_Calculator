@@ -136,6 +136,37 @@ with sync_playwright() as p:
         assert page.evaluate("(()=>{const k=document.querySelector('#keydeck button:last-child').getBoundingClientRect(),n=document.querySelector('#globalTabs').getBoundingClientRect();return k.bottom<=n.top+1&&k.height>15&&document.querySelector('#calculator').scrollTop===0})()"),(w,h)
         r=page.locator('#globalTabs').bounding_box();assert r['y']+r['height']<=h+1
     print('PASS five viewport sizes, all five workspaces; all keypad keys and nested fraction notation visible without workspace scrolling')
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("functionStore.forEach((f,i)=>{f.expr=i===0?'x^2-1':i===1?'x+1':'';f.enabled=i<2});saveFunctions();openPage('graph');GraphUI.setBounds({xmin:-4,xmax:4,ymin:-4,ymax:8});GraphUI.draw()")
+    assert page.locator('#graphLegend button').count()==2
+    assert page.evaluate('CalcLab14Graph.lastDraw.series')==2
+    page.get_by_role('button',name='Window',exact=True).click()
+    assert page.locator('#graphSheet').is_visible()
+    page.locator('#graphDraftxmin').fill('10');page.get_by_role('button',name='Apply window').click()
+    assert 'Minimum' in page.locator('#graphWindowStatus').text_content()
+    page.locator('#graphDraftxmin').fill('-5');page.get_by_role('button',name='Apply window').click()
+    assert page.evaluate('GraphUI.bounds.xmin')==-5 and not page.locator('#graphSheet').is_visible()
+    print('PASS graph window overlay, invalid range rejection and exact apply')
+    page.get_by_role('button',name='Analyze',exact=True).click();page.locator('#activeFn').select_option('0');page.locator('#graphAnalysisType').select_option('zero');page.locator('#graphAnalyze').click()
+    assert page.locator('#graphAnalysisResults button').count()==2
+    page.locator('#graphAnalysisResults button').first.click();assert not page.locator('#graphSheet').is_visible();assert abs(abs(page.evaluate('GraphUI.traceX'))-1)<1e-6
+    page.get_by_role('button',name='Go to…',exact=True).click();page.locator('#graphTraceExact').fill('2');page.get_by_role('button',name='Go to value').click()
+    assert abs(page.evaluate('CalcLab14Graph.lastDraw.trace.y')-3)<1e-8
+    print('PASS root analysis, result selection and exact tracing')
+    page.get_by_role('button',name='Functions',exact=True).click();page.get_by_role('button',name='Show Y2 on graph and table').click();assert page.evaluate('GraphUI.series.length')==1
+    page.get_by_role('button',name='Show Y2 on graph and table').click();assert page.evaluate('GraphUI.series.length')==2
+    page.keyboard.press('Escape');assert not page.locator('#graphSheet').is_visible()
+    print('PASS graph function visibility overlay and dismissal')
+    page.evaluate("GraphUI.compile();GraphUI.annotation={key:GraphUI.compileKey,index:0,operation:'derivative',x:2,value:4};GraphUI.draw()")
+    assert 'Slope Y1' in page.locator('#graphInfo').text_content()
+    page.evaluate("functionStore[0].expr='x^3';saveFunctions();GraphUI.draw()")
+    assert page.evaluate('GraphUI.annotation===null')
+    print('PASS plot annotation and stale-result invalidation')
+    for w,h in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
+        page.set_viewport_size({'width':w,'height':h});page.evaluate("openPage('graph');GraphUI.draw()")
+        r=page.locator('#graphCanvas').bounding_box();assert r['height']>90 and r['width']>100,(w,h,r)
+        assert page.evaluate("document.querySelector('#graph').scrollHeight<=document.querySelector('#graph').clientHeight+2"),(w,h)
+    print('PASS plot viewport fit at five screen sizes')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

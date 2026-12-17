@@ -1,0 +1,18 @@
+PASS classic scripts, engineering ES modules and startup checks
+PASS five visible navigation icons, navigation and selected state
+PASS cursor insertion, undo, redo, multi-character tokens and invalidation after new edit
+PASS actual calculator button/action arithmetic
+PASS unique main keypad, direct RAD/DEG toggle, STO and ALPHA variable evaluation and persistence
+PASS numerical panel job/Ans contract and symbolic-only Math calculus interface
+PASS function editor undo/redo, save and shared evaluator
+PASS connected table and CSV data source
+PASS saved engineering variables and worksheet through UI
+PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers
+PASS modal layout, backdrop/Escape/cancel, transfer destinations and fraction editing without slot buttons
+PASS five viewport sizes, all five workspaces; all keypad keys and nested fraction notation visible without workspace scrolling
+PASS graph window overlay, invalid range rejection and exact apply
+PASS root analysis, result selection and exact tracing
+PASS graph function visibility overlay and dismissal
+PASS plot annotation and stale-result invalidation
+PASS plot viewport fit at five screen sizes
+PASS no uncaught JavaScript errors in isolated UI run

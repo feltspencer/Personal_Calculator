@@ -1,0 +1,6 @@
+# 2.1.0 validation
+Baseline: 2.0.3. Logs in tests/results/2.1.0.
+
+Passing groups: core math 13, engineering/backup 18, numerical worker fallback 12, numerical worker full Math.js 12, cache simulation 8, native SymPy 8, static 6, isolated Chromium UI 18. Total 95 targeted cases/check groups. The UI suite includes five new graph groups: exact window and validation, roots and exact trace, curve visibility and modal dismissal, annotation and invalidation, viewport fit. Existing calculator tests were rerun.
+
+Limits: Chromium runs with inlined local assets and simulated local storage; real HTTP delivery, actual iPhone Safari, physical pinch gestures, actual service-worker installation and real browser worker transport are not validated. Graph annotation rendering was tested by setting numerical results directly, not by completing the worker round trip in a browser. Numerical workers were tested independently. Native SymPy is not browser Pyodide. Finite graph sampling can miss features; root/extremum search is approximate, not exhaustive. Menus may scroll internally; the full function editor is a separate workspace. Small landscape layout reduces control size. No performance benchmarks on physical iPhone.

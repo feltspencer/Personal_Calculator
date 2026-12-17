@@ -1,4 +1,4 @@
-# The Cow-culator 2.0.3
+# The Cow-culator 2.1.0
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -80,3 +80,6 @@ See `TEST-REPORT-2.0.2.md` for the current release verification. On the main key
 
 ## 2.0.3 overlay and viewport cleanup
 SPECIAL, STO and ALPHA are modal dialogs; tap outside, use CLOSE or press Escape to dismiss. SPECIAL includes the fraction template and Use expression in… (Graph, Table, Symbolic calculus). Normal arrow keys or tapping the math preview can place the cursor in a fraction. The main calculator is viewport-fit; very short displays trade key size for visibility, and long expressions may pan horizontally. Other workspaces may still scroll; menus with unusually long content can scroll internally. Math.js is bundled. See TEST-REPORT-2.0.3.md.
+
+## 2.1.0 plot-first graphing
+Graph opens directly on the plot. Functions toggles six shared curves and opens the existing editor; Window applies exact bounds, standard and equal axes; Analyze searches approximate visible roots, intersections, extrema and intercepts, with slope and signed integral overlays. Tap a curve to trace, drag to pan, pinch to zoom, or use Go to for exact coordinates and trace-to-table. Settings contains Cartesian/polar/parametric mode, range, snap and shading. Parameters opens live sliders. Window and trace preferences persist. Graph calculus uses the numerical worker. See TEST-REPORT-2.1.0.md.

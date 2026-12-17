@@ -39,7 +39,7 @@ section.append(root);section.classList.add('cl17-upgraded');
 for(const selector of ['.parameter-details','.function-details']){
  const details=section.querySelector(':scope > '+selector);if(details){details.open=false;$('cl17ExtrasContent').append(details)}
 }
-const colors=['#318bd0','#d16e54','#5fae85','#a28cd9','#d5a551','#83b6c5'];
+const colors=['#195ca8','#b63d2b','#237b4b','#7040ad','#a46208','#0a7888'];
 const names=['f(x)','g(x)','h(x)','Y₄(x)','Y₅(x)','Y₆(x)'];
 const labels=['Y₁','Y₂','Y₃','Y₄','Y₅','Y₆'];
 let view='library',slot=0,draft='',cursor=0,layer='numbers',undo=[],redo=[];
