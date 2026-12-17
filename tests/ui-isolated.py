@@ -119,7 +119,7 @@ with sync_playwright() as p:
     assert page.evaluate('CowTable.rows()[1][1]')==4
     assert page.evaluate('CowTable.state().start')==-3 and page.evaluate('CowTable.state().end')==11
     page.locator('#tableOutput tbody tr td:first-child button').click();page.get_by_role('button',name='EDIT X / PARAMETER').click();page.get_by_role('button',name='REMOVE ROW').click()
-    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^ASK$')).click()
+    page.locator('#table .cow-table-modes button').filter(has_text=re.compile('^AUTO$')).click()
     print('PASS connected table and CSV data source')
     page.evaluate("openPage('engineering');document.getElementById('cowVarName').value='v_R';document.getElementById('cowVarValue').value='1000';document.getElementById('cowVarSave').click();document.getElementById('cowSheetRun').click()")
     assert page.evaluate("CalcLabMath.evaluate('v_R*2').value")==2000
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     assert 'nonzero' in page.locator('#cowTableSheet').text_content()
     page.locator('#cowTableSheet header button').click();assert page.evaluate('CowTable.state().step')==1
     print('PASS finite table range, paging, full CSV data and transactional invalid-range rejection')
-    page.locator('#table .cow-table-nav button').filter(has_text=re.compile('^AUTO$')).click()
+    page.locator('#table .cow-table-modes button').filter(has_text=re.compile('^ASK$')).click()
     assert page.locator('#tableOutput tbody tr').count()==0
     page.get_by_role('button',name='ADD VALUE',exact=True).click();pad_fill('#cowTableAsk','2.5');page.locator('#cowTableSheet').get_by_role('button',name='ADD VALUE',exact=True).click()
     assert page.evaluate('CowTable.rows()[1][0]')==2.5
@@ -279,6 +279,68 @@ with sync_playwright() as p:
     page.locator('#tableOutput tbody td:first-child button').first.click();assert page.get_by_role('button',name='TRACE ON GRAPH').is_disabled()
     page.locator('#cowTableSheet header button').click()
     print('PASS empty function selection remains usable and invalid graph transfer disabled')
+    # 2.1.4: selector rows, view alignment and pi entry using real keypad clicks.
+    page.evaluate("functionStore.forEach((f,i)=>{f.expr=i===0?'x^2':i===1?'x+1':'';f.enabled=i===0});tableVisible=[true,true,true,true,true,true];saveFunctions();openPage('graph')")
+    assert page.locator('#graph .plot-nav button').all_text_contents()==['Functions','Table','Window','Analyze']
+    assert 'Cartesian' in page.locator('#graph .plot-title strong').text_content()
+    page.locator('#graph .plot-nav button').nth(1).click()
+    assert page.locator('#table .cow-table-nav button').all_text_contents()==['Functions','Graph','Range','Tools…']
+    assert 'Cartesian' in page.locator('#table .cow-table-top strong').text_content()
+    page.locator('#table .cow-table-modes button').filter(has_text=re.compile('^AUTO$')).click()
+    assert page.get_by_role('button',name='Range',exact=True).count()==1
+    assert not page.locator('#table .cow-table-footer').get_by_role('button',name='ADD VALUE').is_visible()
+    page.locator('#table .cow-table-nav button').first.click()
+    assert page.locator('#tableChoose .cow-column-row').count()==6
+    assert 'Hidden on graph' in page.locator('#tableChoose .cow-column-row').nth(1).text_content()
+    page.get_by_role('button',name='Show Y2 in table').click()
+    assert page.evaluate('functionStore[1].enabled') and page.evaluate('CowTable.rows()[0].includes("Y2")')
+    page.get_by_role('button',name='Hide Y2 in table').click()
+    assert page.evaluate('functionStore[1].enabled') and not page.evaluate('CowTable.rows()[0].includes("Y2")')
+    page.get_by_role('button',name='Edit Y2: x+1').click()
+    assert page.evaluate('page')=='functions' and page.evaluate('CalcLab17.draft()')=='x+1'
+    page.evaluate("openPage('table')")
+    print('PASS matching navigation, single Range button, full function selector, separate table visibility and direct editor')
+    page.get_by_role('button',name='Mode',exact=True).click()
+    page.locator('#cowTableSheet').get_by_role('button',name='Polar',exact=True).click()
+    assert page.evaluate('CalcLab14Graph.mode()')=='polar' and 'Polar' in page.locator('#table .cow-table-top strong').text_content()
+    page.get_by_role('button',name='Mode',exact=True).click()
+    page.locator('#cowTableSheet').get_by_role('button',name='Cartesian',exact=True).click()
+    page.get_by_role('button',name='Range',exact=True).click()
+    page.locator('#tableStep').click()
+    page.locator('#cowInputPad [data-pad=CLEAR]').click()
+    for k in ['π','÷','2']:
+        page.locator('#cowInputKeys button').filter(has_text=re.compile('^'+re.escape(k)+'$')).click()
+    page.locator('#cowInputPad [data-pad=DONE]').click()
+    assert abs(float(page.locator('#tableStep').input_value())-3.141592653589793/2)<1e-14
+    assert page.evaluate("CowInputPad.numericValue('2π')")==2*3.141592653589793
+    assert page.evaluate("CowInputPad.numericValue('1e-3')")==0.001
+    page.locator('#tableStep').click();page.locator('#cowInputPad [data-pad=CLEAR]').click()
+    for k in ['1','÷','0']:
+        page.locator('#cowInputKeys button').filter(has_text=re.compile('^'+re.escape(k)+'$')).click()
+    page.locator('#cowInputPad [data-pad=DONE]').click()
+    assert page.locator('#cowInputPad').is_visible() and 'finite' in page.locator('#cowInputError').text_content()
+    page.locator('#cowInputPad [data-pad=CANCEL]').click();page.locator('#cowTableSheet header button').click()
+    print('PASS shared Cartesian/Polar modes and numeric keypad pi arithmetic, scientific notation, and invalid input rejection')
+    page.get_by_role('button',name='Tools…',exact=True).click()
+    assert page.locator('#cowTableCSV').is_visible(), page.locator('#cowTableSheet').inner_text()
+    page.locator('#tableFit').click()
+    assert not page.locator('#cowTableSheet').is_visible() and page.locator('#tableOutput').evaluate("e=>e.classList.contains('table-condensed')")
+    page.get_by_role('button',name='Tools…',exact=True).click()
+    assert page.locator('#tableFit').text_content()=='Normal columns';page.locator('#tableFit').click()
+    assert not page.locator('#tableOutput').evaluate("e=>e.classList.contains('table-condensed')")
+    print('PASS contextual table Tools actions and automatic dismissal after column fitting')
+    page.evaluate("GraphUI.trace=false")
+    page.get_by_role('button',name='Tools…',exact=True).click();page.locator('#tableFromTrace').click()
+    assert 'Select a defined trace point' in page.locator('#cowTableSheet').inner_text()
+    page.locator('#cowTableSheet header button').click()
+    page.locator('#table .cow-table-nav button').nth(1).click()
+    page.get_by_role('button',name='Window',exact=True).click()
+    page.locator('#graphDraftxmax').click();page.locator('#cowInputPad [data-pad=CLEAR]').click()
+    for k in ['2','π']:
+        page.locator('#cowInputKeys button').filter(has_text=re.compile('^'+re.escape(k)+'$')).click()
+    page.locator('#cowInputPad [data-pad=DONE]').click();page.get_by_role('button',name='Apply window',exact=True).click()
+    assert abs(page.evaluate('GraphUI.bounds.xmax')-2*3.141592653589793)<1e-14
+    print('PASS table trace-tool guidance and π-based graph window applied using the custom keypad')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

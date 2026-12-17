@@ -1,0 +1,16 @@
+PASS worker imports and integrates
+PASS degree angle snapshot
+PASS function and named-variable snapshot
+PASS worker cusp error
+PASS singular endpoint via worker
+PASS worker ODE
+PASS two-state worker ODE
+PASS worker invalid expression
+PASS stored x shadowed by calculus independent variable
+PASS other stored variables retained during numerical calculus
+PASS numerical limit
+PASS bracketed root and pole rejection
+PASS nth-root integration
+PASS negative odd root derivative
+PASS invalid zero root degree rejected
+15 worker VM tests passed; browser transport not exercised

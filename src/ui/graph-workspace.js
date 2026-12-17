@@ -16,7 +16,7 @@
   const modeControls = $('graph14Controls'), windowControls = oldOptions.querySelector('.graph-details');
   const dialog = make('dialog','graph-sheet');dialog.id='graphSheet';dialog.setAttribute('aria-labelledby','graphSheetTitle');
   const head = make('div','graph-sheet-head'), title=make('h2','','Graph tools');title.id='graphSheetTitle';
-  head.append(title,button('Done',()=>dismiss()));dialog.append(head);
+  head.append(title,button('CLOSE',()=>dismiss()));dialog.append(head);
   const body=make('div','graph-sheet-body');dialog.append(body);document.body.append(dialog);
   const panels={};
   function panel(name){const p=make('section','graph-sheet-panel');p.hidden=true;body.append(p);panels[name]=p;return p;}
@@ -47,7 +47,7 @@
 
   // Function list overlays the graph. Full edits reuse the staged mathematical keypad.
   const funcs=panel('Functions'), functionRows=make('div','plot-function-list');
-  funcs.append(make('p','hint','Tap the colored control to show or hide a curve; tap its expression to edit. Changes are shared with Table and Calculus.'),functionRows);
+  funcs.append(make('p','hint','Tap the colored control to show or hide a curve; tap its expression to edit. Table can hide individual columns independently. Function definitions are shared with Table and Calculus.'),functionRows);
   function renderFunctions(){
     functionRows.replaceChildren();
     functionStore.forEach((f,i)=>{
@@ -127,7 +127,7 @@
 
   // Plot remains visible. The primary controls use two short rows rather than nested options.
   const nav=group(button('Functions',()=>show('Functions')),button('Table',()=>openPage('table')),button('Window',()=>show('Window')),button('Analyze',()=>show('Analyze')));nav.classList.add('plot-nav');
-  const top=make('div','plot-title'),modeTitle=make('strong','','PLOT');top.append(modeTitle,graphMode,button('Plot settings',()=>show('Plot settings')));
+  const top=make('div','plot-title'),modeTitle=make('strong','','PLOT');top.append(modeTitle,graphMode,button('Mode',()=>show('Plot settings')));
   const zoom=make('div','plot-zoom');$('graphZoomIn').textContent='+';$('graphZoomOut').textContent='−';$('graphFit').textContent='Fit';$('graphFit').setAttribute('aria-label','Fit plotted curves');zoom.append($('graphZoomIn'),$('graphZoomOut'),$('graphFit'));viewport.append(zoom);
   $('graphLeft').setAttribute('aria-label','Trace previous point');$('graphRight').setAttribute('aria-label','Trace next point');
   const bottom=group($('graphLeft'),$('graphTrace'),$('graphRight'),button('Go to…',()=>show('Trace')),button('Params',()=>show('Parameters')));bottom.classList.add('plot-bottom');
@@ -154,7 +154,7 @@
     }
     if(!legend.children.length)legend.append(make('span','hint','Use Functions to add a curve.'));
   }
-  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Y(x)',polar:'POLAR',parametric:'PARAMETRIC'})[controller.mode()]+' · PLOT';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();send.disabled=!G.trace||!controller.point(G.series.find(s=>s.index===Number($('activeFn').value))||G.series[0]||{fn:()=>NaN},G.traceX);deferSave();}};
+  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Cartesian',polar:'Polar',parametric:'Parametric'})[controller.mode()]+' · Graph';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();send.disabled=!G.trace||!controller.point(G.series.find(s=>s.index===Number($('activeFn').value))||G.series[0]||{fn:()=>NaN},G.traceX);deferSave();}};
   const priorOpen=openPage;openPage=function(id){if(dialog.open)dismiss();priorOpen(id);if(page==='graph'&&id==='graph')G.draw();};
   let raf=0;window.addEventListener('resize',()=>{if(page==='graph'){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>G.draw());}});
   window.CowGraphWorkspace={show,dialog};

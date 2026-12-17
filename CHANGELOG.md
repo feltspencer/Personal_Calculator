@@ -1,3 +1,11 @@
+## 2.1.4 — Consistent graph and table menus
+- Align primary navigation: Functions, Table/Graph, Window/Range, Analyze/Tools. Use Cartesian, Polar and Parametric names; Mode opens coordinate controls from either workspace.
+- Remove duplicate Range action and use a noninteractive range summary. Separate AUTO and ASK selection; show ADD VALUE only in ASK.
+- Replace table function checkboxes with six color-coded, full-width rows matching Graph. Tap expression to edit directly, toggle column visibility independently of the graph when enabled, or enable a graph-hidden curve with explicit notice.
+- Clarify Tools actions, close on column-fit changes, preserve AUTO when collecting trace values.
+- Add π and arithmetic operators to the numeric keypad. Restricted finite-number parser supports implicit multiplication with π, parentheses and scientific notation without using arbitrary code evaluation.
+- Retain bundled Math.js and all existing storage keys. Revision 2140.
+
 ## 2.1.3 — Graph/table usability and palette
 - Fix independent-variable column contrast; use shared palette and matching numeric/trig key colors in the custom input overlay.
 - Graph: direct trace-to-table action, tappable active expression, visible TRACE state, explicit Plot settings and Params labels.

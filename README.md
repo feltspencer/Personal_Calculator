@@ -1,4 +1,4 @@
-# The Cow-culator 2.1.3
+# The Cow-culator 2.1.4
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -12,6 +12,8 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 6. Test in airplane mode: force-close and reopen, perform an integral and ODE solve, graph a saved function, and (if vendored) test matrices, complex numbers and units. Actual iPhone/Safari testing remains required.
 
 ## What is new
+
+- **2.1.4 Graph / Table:** aligned Functions, view switch, Window/Range, and Analyze/Tools positions; one Range entry; explicit AUTO and ASK buttons; matching Cartesian/Polar/Parametric labels and Mode controls. Table function rows support direct editing, individual column visibility and explicit enabling of graph-hidden curves. The shared numeric keypad accepts π, 2π, π/2, arithmetic and scientific notation, committing a finite numeric value. See `TEST-REPORT-2.1.4.md`.
 
 - **2.1.3 Graph / Table:** tap the active expression to edit functions; use → Table to collect a trace value into ASK without overwriting the AUTO range. Table tools are collected into an overlay. Explicit foreground/background colors fix the independent column and custom keypad. See `UX-REVIEW-2.1.3.md`.
 
@@ -27,7 +29,7 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 ## File structure
 
 ```
-Cow-culator-2.1.3/
+Cow-culator-2.1.4/
 ├── index.html                 # main UI entrypoint
 ├── manifest.webmanifest       # install metadata
 ├── sw.js                      # release-scoped service worker
@@ -92,5 +94,5 @@ Use UNDO and REDO for history, DEL for one character and CLEAR for the current e
 ## 2.1.2 — Self-contained input and tables
 - Tap any editable number, text or expression field to open the shared input pad. The actual HTML field is read-only and uses inputmode=none. Numeric fields have a compact numeric pad; text fields have 123, abc (with ABC shift), functions and symbols. CLEAR, DEL, cursor movement, UNDO and REDO work in the draft. DONE commits and fires existing input/change handlers; CANCEL discards the draft. The ODE expression is editable only in Custom mode. Existing dedicated calculator, function and matrix keypads remain. Native select controls, file import and system download/share remain platform controls; the physical keyboard is optional, not required.
 - Graph → Table opens a fixed-layout, color-coded view of the shared enabled functions. AUTO uses Start, End and Step under Range, accepting either increasing or decreasing ranges, with a 10,000-row safety limit. PREV/NEXT page through 15 rows at a time. ASK switches to individually requested independent values: ADD VALUE, then tap any cell for full precision, graph trace, editing or removal. Switching modes preserves each mode's data; ranges and requested values persist. Selecting Range and applying it switches to AUTO.
-- Functions controls table-column visibility; editing functions uses the shared editor. Use trace imports the current plotted independent value (a new range start in AUTO, or an appended value in ASK). CSV includes the whole configured table, not just the visible page. Undefined entries are shown as a dash and exported blank. Polar and parametric modes retain their coordinate columns. Table settings are included in backup/restore. Long tables scroll within their data region, never the entire table workspace.
+- Functions controls table-column visibility; editing functions uses the shared editor. Add graph trace imports the current plotted independent value into ASK without altering AUTO. CSV includes the whole configured table, not just the visible page. Undefined entries are shown as a dash and exported blank. Polar and parametric modes retain their coordinate columns. Table settings are included in backup/restore. Long tables scroll within their data region, never the entire table workspace.
 - Physical iOS keyboard suppression, native dialogs, service-worker registration and browser-based Pyodide remain device/integration acceptance checks. See TEST-REPORT-2.1.2.md.
