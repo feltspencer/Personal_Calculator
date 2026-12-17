@@ -99,6 +99,31 @@ with sync_playwright() as p:
         text=page.locator('#'+id).text_content();assert text and not text.startswith('ERROR'),(id,text)
     print('PASS vector, phasor, Bode, uncertainty and nonlinear workspace handlers')
     page.evaluate("openPage('calculator')")
+    # Modal overlays: background geometry unchanged, close by action, backdrop, Escape and cancel.
+    page.evaluate("action('CLEAR');insert('x^2')")
+    before=page.locator('#keydeck').bounding_box();key('SPECIAL')
+    assert page.evaluate("document.querySelector('#cowCalcTools').matches(':modal')")
+    assert page.locator('#keydeck').bounding_box()==before
+    assert page.locator('.transfer-tools').count()==0
+    assert page.locator('#calculator button[aria-label=PREV], #calculator button[aria-label=NEXT]').count()==0
+    page.get_by_role('button',name='Use expression in…',exact=True).click()
+    page.get_by_role('button',name='Graph expression',exact=True).click()
+    assert page.evaluate('page')=='graph' and not page.locator('#cowCalcTools').is_visible()
+    page.evaluate("openPage('calculator')");key('SPECIAL');page.get_by_role('button',name='Use expression in…',exact=True).click();page.get_by_role('button',name='Table of values',exact=True).click()
+    assert page.evaluate('page')=='table' and not page.locator('#cowCalcTools').is_visible()
+    page.evaluate("openPage('calculator')");key('SPECIAL');page.get_by_role('button',name='Use expression in…',exact=True).click();page.get_by_role('button',name='Symbolic calculus',exact=True).click()
+    assert page.evaluate('page')=='calculus' and not page.locator('#cowCalcTools').is_visible()
+    page.evaluate("openPage('calculator');action('CLEAR')");key('SPECIAL');page.get_by_role('button',name='Use expression in…',exact=True).click();page.get_by_role('button',name='Graph expression',exact=True).click()
+    assert page.locator('#cowCalcTools').is_visible() and 'Enter an expression' in page.locator('#cowCalcMessage').text_content()
+    page.keyboard.press('Escape');assert not page.locator('#cowCalcTools').is_visible()
+    key('SPECIAL');page.mouse.click(2,2);assert not page.locator('#cowCalcTools').is_visible()
+    key('SPECIAL');page.get_by_role('button',name='a/b fraction',exact=True).click();assert page.evaluate('[expr,CalcLabEditCursor.position()]')==['()/()',1]
+    key('1');page.locator('#editRight').click();page.locator('#editRight').click();page.locator('#editRight').click();key('2');key('ENTER');assert page.evaluate('ans')==.5
+    key('SPECIAL');page.get_by_role('button',name='∫ definite',exact=True).click();page.locator('#cowCalcCancel').click();assert not page.locator('#cowCalcTools').is_visible()
+    print('PASS modal layout, backdrop/Escape/cancel, transfer destinations and fraction editing without slot buttons')
+    page.evaluate("action('CLEAR');insert('x^2+3x')")
+    assert page.locator('#mathPreview msup').count()==1 and page.locator('#mathPreview mtext').count()==0
+    page.evaluate("action('CLEAR');insert('(1/2)/(3/4)')")
     for w,h in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
         page.set_viewport_size({'width':w,'height':h})
         for tab in ['calculator','engineering','settings','graph','math']:
@@ -106,10 +131,11 @@ with sync_playwright() as p:
             r=page.locator('#globalTabs').bounding_box();assert r['y']>=0 and r['y']+r['height']<=h+1,(w,h,tab,r)
             assert page.locator('#globalTabs button').count()==5
         page.evaluate("openPage('calculator')")
-        assert page.evaluate("""()=>{const deck=document.querySelector('#keydeck'),last=deck.lastElementChild.getBoundingClientRect(),foot=document.querySelector('#calculator .foot').getBoundingClientRect();return last.bottom<=foot.top+1}"""),(w,h,page.evaluate("[document.querySelector('#keydeck').lastElementChild.getBoundingClientRect().bottom,document.querySelector('#calculator .foot').getBoundingClientRect().top]"))
-        page.locator('#keydeck button:last-child').scroll_into_view_if_needed()
+        assert page.evaluate("""()=>{const deck=document.querySelector('#keydeck'),last=deck.lastElementChild.getBoundingClientRect(),foot=document.querySelector('#calculator .foot').getBoundingClientRect();return getComputedStyle(document.querySelector('#calculator .foot')).display==='none'||last.bottom<=foot.top+1}"""),(w,h,page.evaluate("[document.querySelector('#keydeck').lastElementChild.getBoundingClientRect().bottom,document.querySelector('#calculator .foot').getBoundingClientRect().top]"))
+        assert page.evaluate("(()=>{const p=document.querySelector('#mathPreview'),m=p.querySelector('math');const a=p.getBoundingClientRect(),b=m.getBoundingClientRect();return b.top>=a.top-1&&b.bottom<=a.bottom+1})()"),(w,h,page.evaluate("[document.querySelector('#mathPreview').getBoundingClientRect().toJSON(),document.querySelector('#mathPreview math').getBoundingClientRect().toJSON()]"))
+        assert page.evaluate("(()=>{const k=document.querySelector('#keydeck button:last-child').getBoundingClientRect(),n=document.querySelector('#globalTabs').getBoundingClientRect();return k.bottom<=n.top+1&&k.height>15&&document.querySelector('#calculator').scrollTop===0})()"),(w,h)
         r=page.locator('#globalTabs').bounding_box();assert r['y']+r['height']<=h+1
-    print('PASS five viewport sizes, all five workspaces; keypad scrolls without hiding navigation')
+    print('PASS five viewport sizes, all five workspaces; all keypad keys and nested fraction notation visible without workspace scrolling')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

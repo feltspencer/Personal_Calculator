@@ -1,4 +1,4 @@
-# The Cow-culator 2.0.2
+# The Cow-culator 2.0.3
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -77,3 +77,6 @@ Run the new isolated DOM/CSS test with `python3 -m pip install playwright beauti
 ## 2.0.2 keypad and calculus cleanup
 
 See `TEST-REPORT-2.0.2.md` for the current release verification. On the main keypad, RAD/DEG directly toggles, x is a direct key, STO opens a variable chooser, ALPHA inserts saved or new variable names, and SPECIAL opens numerical calculus and additional functions. The imaginary unit i is a direct key; scientific notation uses the shifted e key (e.g. 2e-3). Numerical calculus accepts the current expression and explicit arguments, runs in a worker, and places successful estimates in Ans. USE RESULT replaces the expression with Ans for continued arithmetic. It is a calculator panel, not nested inline calculus syntax. Roots use one explicit sign-changing bracket. The Math calculus workspace now presents symbolic tools only, including local Math.js derivative/simplification. STO supports finite real scalars, including x/y/t, A–Z and v_name; a/b remain dedicated graph parameters. Variables persist on the same web origin and participate in backup/restore. The calculus independent variable shadows any stored value of the same name. Legacy memory is no longer exposed. Existing stored data and vendor Math.js are retained.
+
+## 2.0.3 overlay and viewport cleanup
+SPECIAL, STO and ALPHA are modal dialogs; tap outside, use CLOSE or press Escape to dismiss. SPECIAL includes the fraction template and Use expression in… (Graph, Table, Symbolic calculus). Normal arrow keys or tapping the math preview can place the cursor in a fraction. The main calculator is viewport-fit; very short displays trade key size for visibility, and long expressions may pan horizontally. Other workspaces may still scroll; menus with unusually long content can scroll internally. Math.js is bundled. See TEST-REPORT-2.0.3.md.

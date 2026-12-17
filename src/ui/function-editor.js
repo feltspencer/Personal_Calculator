@@ -19,8 +19,8 @@ const root=document.createElement('div');root.id='cl17Root';root.innerHTML=`
   </div>
   <div id="cl17Notice" class="cl17-notice" role="status" aria-live="polite">Use the keypad to enter a function.</div>
   <div class="cl17-edit-actions" role="group" aria-label="Editing commands">
-   <button data-cl17-command="PREV" type="button">◀ Slot</button><button data-cl17-command="UNDO" type="button">↶ Undo</button>
-   <button data-cl17-command="REDO" type="button">↷ Redo</button><button data-cl17-command="NEXT" type="button">Slot ▶</button>
+   <button data-cl17-command="UNDO" type="button">↶ Undo</button>
+   <button data-cl17-command="REDO" type="button">↷ Redo</button>
   </div>
   <div class="cl17-layers" role="tablist" aria-label="Keyboard layout">
    <button data-cl17-layer="numbers" type="button" role="tab">NUMBERS</button>

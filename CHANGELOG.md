@@ -1,3 +1,9 @@
+## 2.0.3 — Overlay menus and viewport-fit calculator
+- Modal SPECIAL, STO and ALPHA; automatic dismissal on successful selection, explicit close, backdrop and Escape.
+- Move transfer destinations and fraction template into SPECIAL; remove visible slot-jump buttons from calculator and function editor.
+- Rebalance LCD and keypad for portrait and landscape, fit structural MathML to available height, render straightforward implicit multiplication. Ambiguous mixed division/implicit multiplication falls back to literal notation.
+- Keep Math.js bundled and increment all cache revisions.
+
 # 2.0.2 — Keypad and calculus cleanup
 
 - Consolidated main keypad and function editor layers; direct x, STO and RAD/DEG toggle.

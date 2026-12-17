@@ -22,7 +22,7 @@
  function syncAngle(){angleSetting.textContent='Angle mode: '+(rad?'Radians':'Degrees')}
  angleSetting.onclick=()=>{angle.click();syncAngle()};host.prepend(angleSetting);
  const exact=panel.querySelector('.engine15-exact');if(exact){const calc=$('calculator');const button=document.createElement('button');button.textContent='Exact';button.onclick=()=>{openPage('settings');exact.open=true;$('exactCalculate').click()};calc.querySelector('.calc-tools').append(button)}
- const about=document.createElement('p');about.textContent='The Cow-culator · v2.0.2';host.append(about);
+ const about=document.createElement('p');about.textContent='The Cow-culator · v2.0.3';host.append(about);
  const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};
  const tabs=[...$('globalTabs').querySelectorAll('button')];const old=openPage;openPage=function(id){old(id);tabs.forEach(b=>{const active=b.dataset.root===groups[id];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});syncAngle()};tabs.forEach(b=>b.onclick=()=>openPage(b.dataset.root));
  $('openSettings').onclick=()=>openPage('settings');syncAngle();tabs[0].classList.add('active');tabs[0].setAttribute('aria-current','page');
@@ -38,14 +38,9 @@
  unit.append(output); output.textContent='Enter a quantity to convert.';
  // Keep the shared result beside the action that produced it.
  for(const [id,section] of [['convert',unit],['complexEval',complex]]){const b=$(id),old=b.onclick;b.onclick=function(e){section.append(output);old.call(this,e)}}
- const tools=document.createElement('details');tools.className='transfer-tools';const sum=document.createElement('summary');sum.textContent='Use expression in…';const panel=document.createElement('div');panel.className='transfer-panel';tools.append(sum,panel);$('calcMathTools').after(tools);
- const msg=document.createElement('div');msg.setAttribute('role','status');panel.append(msg);
- function add(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{try{fn();tools.open=false;msg.textContent=''}catch(e){msg.textContent=e.message}};panel.append(b)}
  function source(){const s=expr.trim();if(!s)throw Error('Enter an expression first.');const error=window.CalcLab17.lint(s);if(error)throw Error(error);return s}
  function save(){const s=source();let i=functionStore.findIndex(f=>f.expr===s);if(i>=0&&!functionStore[i].enabled){functionStore[i].enabled=true;saveFunctions()}if(i<0){i=functionStore.findIndex(f=>!f.expr.trim());if(i<0)throw Error('All function slots are occupied. Clear a slot first.');functionStore[i].expr=s;functionStore[i].enabled=true;saveFunctions()}return i}
- add('Graph expression',()=>{save();openPage('graph')});
- add('Table of values',()=>{save();openPage('table')});
- add('Symbolic calculus',()=>{const i=save();openPage('calculus');$('calcSelect').value=String(i);updateMathSource()});
+ window.CowTransfer={graph:()=>{save();openPage('graph')},table:()=>{save();openPage('table')},symbolic:()=>{const i=save();openPage('calculus');$('calcSelect').value=String(i);updateMathSource()}};
  const back=document.createElement('button');back.type='button';back.textContent='Use in calculator';back.onclick=()=>{const s=$('calcFn').value;if(!s.trim())return;expr=s;window.CalcLabEditCursor.toEnd();persist();openPage('calculator')};$('calcFn').closest('label').after(back);
  // Do not highlight a destination if the function editor cancels navigation.
  const previous=openPage;openPage=function(id){const r=previous(id);const groups={calculator:'calculator',history:'calculator',graph:'graph',functions:'graph',table:'graph',math:'math',matrix:'math',calculus:'math',ode:'math',statistics:'math',engineering:'engineering',settings:'settings'};$('globalTabs').querySelectorAll('button').forEach(b=>{const active=b.dataset.root===groups[page];b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});return r};
