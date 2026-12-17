@@ -1,3 +1,11 @@
+## 2.1.5 — Aesthetic consistency and touch editing
+- Match calculator, graph and table header button heights (34px or 30px on short portrait viewports), colors, corners, and gaps; remove unused calculator toolbar column.
+- Fit button switches to Standard after successful fitting; Standard restores −10 to 10 on both axes. Manual window changes reset the button to Fit. Failed fitting does not change its state.
+- SPECIAL has its own blue key color; CLEAR and DEL share the intended brown palette. Imaginary i uses italic serif lettering in the calculator and compatible secondary keyboards.
+- Move reciprocal x⁻¹ to shifted x²; move factorial n! to shifted i. Function editor uses the same postfix reciprocal syntax; saved expressions remain compatible.
+- Main LCD supports tap and drag cursor placement in the raw expression and structural preview via pointer capture; ordinary arrows remain available. Native keyboard stays disabled. Long expressions can pan near the display edges.
+- Cache revision 2150; all eight targeted test suites rerun. Physical Safari verification remains outstanding.
+
 ## 2.1.4 — Consistent graph and table menus
 - Align primary navigation: Functions, Table/Graph, Window/Range, Analyze/Tools. Use Cartesian, Polar and Parametric names; Mode opens coordinate controls from either workspace.
 - Remove duplicate Range action and use a noninteractive range summary. Separate AUTO and ASK selection; show ADD VALUE only in ASK.

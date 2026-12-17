@@ -26,3 +26,27 @@
 /* 2.1.4: aligned Graph / Table navigation, explicit table modes and function rows. */
 #table .cow-table-top{display:flex;align-items:center;gap:5px;flex-shrink:0;min-width:0;font-size:12px}#table .cow-table-top strong{flex:1;min-width:0}#table .cow-table-top button{min-height:32px;padding:4px 7px;font-size:11px}#table .cow-table-modes{display:flex;gap:3px}#table .cow-table-modes button[aria-pressed=true]{background:var(--cl-gold);color:#182830}#table .cow-table-footer{grid-template-columns:1fr 1.4fr 1fr}#table .cow-table-footer.cow-auto-footer{grid-template-columns:1fr 1fr}#table .cow-table-footer button[hidden]{display:none!important}#table .cow-table-footer.cow-auto-footer button{background:#2d4050;color:#eff4f4}#table .cow-table-nav{gap:5px}#table .cow-table-nav button{min-height:42px;font-size:12px}#cowTableSheet #tableChoose{display:grid;gap:5px;margin:8px 0}#cowTableSheet .cow-column-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:5px}#cowTableSheet .cow-column-row>button:first-child{border-left:5px solid var(--curve);min-height:42px}#cowTableSheet .cow-column-row>button[aria-pressed=true]{background:var(--cl-gold);color:#182830}#cowTableSheet .cow-column-edit{display:grid;grid-template-columns:34px minmax(0,1fr) 12px;align-items:center;gap:5px;text-align:left;min-height:42px}#cowTableSheet .cow-column-expression{font-weight:400;white-space:normal;overflow-wrap:anywhere}#cowTableSheet .cow-column-expression small{display:block;font-size:10px;color:#c4d2d9}#cowTableSheet .cow-table-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#cowTableSheet .cow-table-mode-options button[aria-pressed=true]{background:var(--cl-gold);color:#182830}#cowTableSheet .cow-table-tool{display:grid;gap:5px;border-bottom:1px solid #617a89;padding-bottom:8px}#cowTableSheet .cow-table-tool p{margin:0}#cowTableSheet .cow-table-tool button{min-height:42px}#cowInputPad #cowInputKeys button[data-pad="π"]{background:#417567;color:#fff}
 @media(max-height:650px){#table .cow-table-nav button{min-height:34px}#table .cow-table-top button{min-height:30px}}@media(max-height:500px) and (orientation:landscape){#cowInputKeys.numeric{grid-template-columns:repeat(10,minmax(0,1fr))}}
+
+/* Shared workspace rhythm and semantic keys (2.1.5). */
+#graph .plot-nav>button,#table .cow-table-nav>button,#graph .plot-title>button,#table .cow-table-top button{min-height:34px;height:34px;padding:2px 4px;font-size:clamp(10px,2.8vw,13px);border-radius:7px;background:#2d4050;color:#eff4f4;border:1px solid #617a89}
+#graph .plot-nav,#table .cow-table-nav{gap:3px}
+#table .cow-table-top button[aria-pressed=true]{background:var(--cl-gold);color:#182830}
+#graph .plot-zoom #graphFit{width:65px;justify-self:end;font-size:11px;padding:2px 4px}#graph .plot-zoom{justify-items:end}#graph #graphFit[aria-pressed=true]{background:var(--cl-gold);color:#182830}
+#calculator .key.special-key{background:#275e74;border-color:#6e9cad;color:#fff;border-bottom-color:#1b4557}
+#calculator .key .imaginary-key{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:600}
+#calculator #expression,#calculator #mathPreview{touch-action:none;user-select:none;-webkit-user-select:none;cursor:text}
+@media(max-height:650px) and (orientation:portrait){#graph .plot-nav>button,#table .cow-table-nav>button,#graph .plot-title>button,#table .cow-table-top button{min-height:30px;height:30px}}
+@media(max-height:450px) and (orientation:landscape){#graph .plot-title>button{min-height:30px;height:30px}#graph .plot-nav>button{min-height:34px;height:34px;font-size:10px}#graph .plot-zoom #graphFit{min-height:32px;width:60px}}
+
+/* Keep all visible editing controls aligned; the hidden sixth control must not reserve a column. */
+#calculator .calc-tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#calculator .calc-tools button,#graph .plot-nav>button,#table .cow-table-nav>button{border-radius:7px;background:#2d4050;color:#eff4f4;border:1px solid #617a89;font-size:11px!important;line-height:1.15;padding:2px 3px}
+#calculator .key.editing-key{background:#76533e;color:#fff;border-color:#9b7860;border-bottom-color:#482f24}
+#graph .plot-nav>button,#table .cow-table-nav>button,#graph .plot-title>button,#table .cow-table-top button{min-height:34px!important;height:34px!important}
+@media(max-height:650px) and (orientation:portrait){#graph .plot-nav>button,#table .cow-table-nav>button,#graph .plot-title>button,#table .cow-table-top button{min-height:30px!important;height:30px!important}}
+/* Explicit toolbar height avoids percentage sizing against an intrinsically sized grid. */
+#calculator .calc-tools{height:34px;min-height:34px;grid-template-rows:34px;align-items:stretch}
+#calculator .calc-tools button{height:34px;min-height:34px}
+@media(max-height:650px) and (orientation:portrait){#calculator .calc-tools{height:30px;min-height:30px;grid-template-rows:30px}#calculator .calc-tools button{height:30px;min-height:30px}}
+
+#functions .cl17-key.imaginary-key,#cowInputPad #cowInputKeys button[data-pad="i"]{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:600}

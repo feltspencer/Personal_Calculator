@@ -1,4 +1,4 @@
-# The Cow-culator 2.1.4
+# The Cow-culator 2.1.5
 
 An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
@@ -12,6 +12,8 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 6. Test in airplane mode: force-close and reopen, perform an integral and ODE solve, graph a saved function, and (if vendored) test matrices, complex numbers and units. Actual iPhone/Safari testing remains required.
 
 ## What is new
+
+- **2.1.5 Interface consistency:** matching calculator/graph/table toolbar heights, Fit/Standard toggle, a blue SPECIAL key, italic imaginary i, reciprocal as shifted x² and factorial as shifted i. Tap or drag on the main calculator expression or structured preview to move the cursor without a native keyboard. See `TEST-REPORT-2.1.5.md`.
 
 - **2.1.4 Graph / Table:** aligned Functions, view switch, Window/Range, and Analyze/Tools positions; one Range entry; explicit AUTO and ASK buttons; matching Cartesian/Polar/Parametric labels and Mode controls. Table function rows support direct editing, individual column visibility and explicit enabling of graph-hidden curves. The shared numeric keypad accepts π, 2π, π/2, arithmetic and scientific notation, committing a finite numeric value. See `TEST-REPORT-2.1.4.md`.
 
@@ -29,7 +31,7 @@ An iPhone-oriented, installable engineering calculator built on the original Cow
 ## File structure
 
 ```
-Cow-culator-2.1.4/
+Cow-culator-2.1.5/
 ├── index.html                 # main UI entrypoint
 ├── manifest.webmanifest       # install metadata
 ├── sw.js                      # release-scoped service worker

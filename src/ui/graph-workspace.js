@@ -154,7 +154,12 @@
     }
     if(!legend.children.length)legend.append(make('span','hint','Use Functions to add a curve.'));
   }
-  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Cartesian',polar:'Polar',parametric:'Parametric'})[controller.mode()]+' · Graph';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();send.disabled=!G.trace||!controller.point(G.series.find(s=>s.index===Number($('activeFn').value))||G.series[0]||{fn:()=>NaN},G.traceX);deferSave();}};
+  // Toggle follows actual bounds: manual pan, zoom or window edits restore Fit.
+  const fitButton=$('graphFit');let fittedBounds=null;
+  const sameBounds=(a,b)=>a&&b&&boundsKeys.every(k=>a[k]===b[k]);
+  function syncFit(){let current;try{current=G.readBounds()}catch{}const fitted=sameBounds(fittedBounds,current);if(!fitted)fittedBounds=null;fitButton.textContent=fitted?'Standard':'Fit';fitButton.setAttribute('aria-label',fitted?'Restore standard window':'Fit plotted curves');fitButton.setAttribute('aria-pressed',String(!!fitted));}
+  fitButton.onclick=()=>{if(fittedBounds&&sameBounds(fittedBounds,G.readBounds())){fittedBounds=null;G.setBounds({...defaultBounds});G.draw();}else if(G.fit()){fittedBounds={...G.readBounds()};}syncFit();};
+  const original=G.draw;G.draw=function(){original.call(G);if(page==='graph'){modeTitle.textContent=({cartesian:'Cartesian',polar:'Polar',parametric:'Parametric'})[controller.mode()]+' · Graph';if(controller.mode()!=='cartesian')graphMode.textContent='RAD';legendButtons();syncFit();send.disabled=!G.trace||!controller.point(G.series.find(s=>s.index===Number($('activeFn').value))||G.series[0]||{fn:()=>NaN},G.traceX);deferSave();}};
   const priorOpen=openPage;openPage=function(id){if(dialog.open)dismiss();priorOpen(id);if(page==='graph'&&id==='graph')G.draw();};
   let raf=0;window.addEventListener('resize',()=>{if(page==='graph'){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>G.draw());}});
   window.CowGraphWorkspace={show,dialog};

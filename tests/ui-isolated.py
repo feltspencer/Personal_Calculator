@@ -279,7 +279,7 @@ with sync_playwright() as p:
     page.locator('#tableOutput tbody td:first-child button').first.click();assert page.get_by_role('button',name='TRACE ON GRAPH').is_disabled()
     page.locator('#cowTableSheet header button').click()
     print('PASS empty function selection remains usable and invalid graph transfer disabled')
-    # 2.1.4: selector rows, view alignment and pi entry using real keypad clicks.
+    # 2.1.5: selector rows, view alignment and pi entry using real keypad clicks.
     page.evaluate("functionStore.forEach((f,i)=>{f.expr=i===0?'x^2':i===1?'x+1':'';f.enabled=i===0});tableVisible=[true,true,true,true,true,true];saveFunctions();openPage('graph')")
     assert page.locator('#graph .plot-nav button').all_text_contents()==['Functions','Table','Window','Analyze']
     assert 'Cartesian' in page.locator('#graph .plot-title strong').text_content()
@@ -341,6 +341,49 @@ with sync_playwright() as p:
     page.locator('#cowInputPad [data-pad=DONE]').click();page.get_by_role('button',name='Apply window',exact=True).click()
     assert abs(page.evaluate('GraphUI.bounds.xmax')-2*3.141592653589793)<1e-14
     print('PASS table trace-tool guidance and π-based graph window applied using the custom keypad')
+    # Visual rhythm: all main headers match the calculator editing row.
+    for w,h in [(320,568),(375,667),(390,844),(430,932),(844,390)]:
+        page.set_viewport_size({'width':w,'height':h})
+        page.evaluate("openPage('calculator')")
+        height=page.locator('#calcUndo').bounding_box()['height']
+        assert abs(page.locator('#quickHistory').bounding_box()['x']+page.locator('#quickHistory').bounding_box()['width']-page.locator('.calc-tools').bounding_box()['x']-page.locator('.calc-tools').bounding_box()['width'])<2
+        for view,sel in [('graph','#graph .plot-nav>button'),('table','#table .cow-table-nav>button')]:
+            page.evaluate(f"openPage('{view}')")
+            assert abs(page.locator(sel).first.bounding_box()['height']-height)<1,(w,h,view,height,page.locator(sel).first.bounding_box())
+    print('PASS matched calculator, graph and table header control heights at five viewports')
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("openPage('graph');GraphUI.setBounds({xmin:-10,xmax:10,ymin:-10,ymax:10});GraphUI.draw()")
+    fit=page.locator('#graphFit');assert fit.inner_text()=='Fit'
+    fit.click();assert fit.inner_text()=='Standard' and fit.get_attribute('aria-pressed')=='true'
+    fit.click();assert fit.inner_text()=='Fit' and page.evaluate('GraphUI.readBounds()')=={'xmin':-10,'xmax':10,'ymin':-10,'ymax':10}
+    fit.click();page.locator('#graphZoomIn').click();assert fit.inner_text()=='Fit'
+    page.evaluate("functionStore.forEach(f=>f.enabled=false);GraphUI.draw()")
+    fit.click();assert fit.inner_text()=='Fit'
+    print('PASS Fit/Standard toggle, standard bounds, manual zoom reset and failed fit')
+    page.evaluate("openPage('calculator');action('CLEAR');action('4')")
+    assert page.locator('#keydeck .special-key').evaluate("e=>getComputedStyle(e).backgroundColor")== 'rgb(39, 94, 116)'
+    assert page.locator('#keydeck .imaginary-key').evaluate("e=>getComputedStyle(e).fontStyle")=='italic'
+    assert page.locator('#keydeck .editing-key').first.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(118, 83, 62)'
+    key('2ND');key('x⁻¹');key('ENTER');assert abs(page.evaluate('ans')-.25)<1e-12
+    key('CLEAR');key('5');key('2ND');key('n!');key('ENTER');assert page.evaluate('ans')==120
+    print('PASS SPECIAL and edit colors, italic imaginary key, shifted reciprocal and factorial')
+    page.evaluate("action('CLEAR');insert('12345')")
+    # Real touchscreen taps use Chromium's touch input, not synthetic DOM clicks.
+    def raw_point(offset):
+        return page.evaluate("""offset=>{let i=offset;for(const n of document.querySelector('#expression').childNodes){if(n.nodeType!==3)continue;if(i<=n.length){const r=document.createRange();r.setStart(n,i);r.collapse(true);const b=r.getBoundingClientRect();return [b.left,b.top+b.height/2]}i-=n.length}}""",offset)
+    x,y=raw_point(2);page.touchscreen.tap(x,y);assert page.evaluate('CalcLabEditCursor.position()')==2
+    key('9');assert page.evaluate('expr')=='129345'
+    # Continuous drag on the stable text container; insertion cursor follows the finger.
+    x,y=raw_point(1);endx,endy=raw_point(4)
+    session=page.context.new_cdp_session(page)
+    session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+    session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':endx,'y':endy}]})
+    session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    assert page.evaluate('CalcLabEditCursor.position()')==4,page.evaluate('CalcLabEditCursor.position()')
+    page.evaluate("action('CLEAR');insert('(12)/(345)')")
+    node=page.locator('#mathPreview [data-start="6"]');b=node.bounding_box();page.touchscreen.tap(b['x']+b['width']*.65,b['y']+b['height']/2)
+    assert page.evaluate('CalcLabEditCursor.position()')==8,page.evaluate('CalcLabEditCursor.position()')
+    print('PASS real Chromium touch taps and drag cursor on raw expression and fraction preview')
     assert not errors,errors
     print('PASS no uncaught JavaScript errors in isolated UI run')
     browser.close()

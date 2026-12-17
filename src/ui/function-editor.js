@@ -52,7 +52,7 @@ const layouts={
  ['asin','asin(','inverse'],['acos','acos(','inverse'],['atan','atan(','inverse'],['exp','exp(','func'],['abs','abs(','func'],
  ['sinh','sinh(','hyperbolic'],['cosh','cosh(','hyperbolic'],['tanh','tanh(','hyperbolic'],['floor','floor(','func'],['ceil','ceil(','func'],
  ['√','sqrt(','op'],['ʸ√x','NTHROOT','op'],['f(','f(','var'],['g(','g(','var'],['h(','h(','var']],
- symbols:[['a/b','FRAC','op'],['1/x','1/(','op'],['!','!','op'],['π','pi','var'],['e','e','var'],
+ symbols:[['a/b','FRAC','op'],['x⁻¹','^(-1)','op'],['!','!','op'],['π','pi','var'],['e','e','var'],
  ['t','t','var'],['y','y','var'],['a','a','var'],['b','b','var'],['|','|','op'],['i','i','var'],['Ans','Ans','var']]
 };
 function show(next){view=next;for(const [name,id] of [['library','cl17Library'],['edit','cl17Editor'],['extras','cl17Extras']])$(id).hidden=name!==next;
@@ -106,7 +106,7 @@ function historyStep(which){const from=which==='undo'?undo:redo,to=which==='undo
  to.push({text:draft,cursor});const old=from.pop();draft=old.text;cursor=old.cursor;render()}
 function buildKeys(){const host=$('cl17Keys');host.replaceChildren();[...layouts[layer],...common].forEach(([label,token,kind])=>{
  const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.className='cl17-key cl17-'+kind;
- btn.dataset.key=token;btn.setAttribute('aria-label',`Insert ${label}`);if(token==='DEL')btn.setAttribute('aria-label','Delete previous character');
+ btn.dataset.key=token;btn.classList.toggle('imaginary-key',token==='i');btn.setAttribute('aria-label',`Insert ${label}`);if(token==='DEL')btn.setAttribute('aria-label','Delete previous character');
  if(token==='◀'||token==='▶')btn.setAttribute('aria-label',token==='◀'?'Move cursor left':'Move cursor right');
  btn.onclick=()=>key(token);host.append(btn)
  });if(layer==='symbols')for(const name of Object.keys(window.CowVariables?.scope()||{}).filter(name=>!['x','y','t'].includes(name))){const b=document.createElement('button');b.type='button';b.className='cl17-key cl17-var';b.textContent=name;b.setAttribute('aria-label','Insert variable '+name);b.onclick=()=>key(name);host.append(b)}document.querySelectorAll('#cl17Editor [data-cl17-layer]').forEach(btn=>{

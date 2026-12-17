@@ -11,7 +11,7 @@ let casWorker=null,casSeq=0,casJobs=new Map();
 function requestCAS(payload){
   if(!window.Worker) return Promise.reject(new Error('This browser does not support symbolic worker calculations.'));
   if(!casWorker){
-   casWorker=new Worker('./src/workers/cas.worker.js?v=2140');
+   casWorker=new Worker('./src/workers/cas.worker.js?v=2150');
    casWorker.onmessage=({data})=>{const job=casJobs.get(data.id);if(!job)return;clearTimeout(job.timer);casJobs.delete(data.id);job.resolve(data.response)};
    casWorker.onerror=(ev)=>{for(const job of casJobs.values()){clearTimeout(job.timer);job.reject(new Error('SymPy worker failed to initialize.'))}casJobs.clear();casWorker.terminate();casWorker=null};
   }
