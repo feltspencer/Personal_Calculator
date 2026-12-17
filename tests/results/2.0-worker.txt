@@ -1,0 +1,9 @@
+PASS worker imports and integrates
+PASS degree angle snapshot
+PASS function and named-variable snapshot
+PASS worker cusp error
+PASS singular endpoint via worker
+PASS worker ODE
+PASS two-state worker ODE
+PASS worker invalid expression
+8 worker VM tests passed; browser transport not exercised

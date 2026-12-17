@@ -1,38 +1,69 @@
-# The Cow-culator v1.35 — Combined UX and reliability release
+# The Cow-culator 2.0
 
-**Upgrade from v1.29.** Extract the PATCH ZIP at the root of your existing GitHub repository, preserving paths and replacing matching files. `refinement.js` is the only new application source module. Do not remove the existing mathematical engines or rename files.
+An iPhone-oriented, installable engineering calculator built on the original Cow-culator 1.22. This is a complete replacement source tree, not a patch. Existing storage keys are preserved; no data migration is required for ordinary saved 1.22 state on the same origin and scope. Back up important data before replacing the deployed files.
 
-## What changed, by development checkpoint
+## Quick start on your Mac
 
-- **1.30 — Calculator controls:** searchable all-category Functions sheet, sensible search synonyms and clearer undefined-variable feedback; fixed numeric keypad retained.
-- **1.31 — Mathematical notation:** safe MathML previews added to function and calculus workflows, building on the existing calculator display. The source text remains authoritative; this is **not yet a full shared two-dimensional editor**.
-- **1.32 — Graph/Table:** Graph roots/extrema/intersection tools grouped in an analysis disclosure; duplicate Graph and Table navigation shortcuts hidden; clearer view buttons; active table refreshes when start/step changes.
-- **1.33 — Mathematical tools:** matrix operations and resize controls are collapsed until needed; calculus operations grouped with task-sensitive bounds; stats sorting requires confirmation; ODE help simplified.
-- **1.34 — Engineering/Settings:** one engineering task expanded at a time; diagnostics separated from normal settings; unit converter's category selection and swap preserved.
-- **1.35 — Reliability/accessibility:** **offline math fallback startup fixed** when the `math` workspace's DOM ID masquerades as `window.math`; scrollable advanced workspaces on short screens; expanded tap targets, accessible labels, comprehensive browser review tests and GitHub Actions workflow.
+1. Extract the archive. Enter the `Cow-culator-2.0` directory in Terminal.
+2. **Recommended:** `python3 tools/install-mathjs.py` (requires internet). This downloads the pinned original Math.js 13.2.0 browser build and license, switches the entrypoint to the local copy, bumps the cache revision, and regenerates the asset manifest. If Node is installed it also verifies the version and evaluates 2+2. Math.js could not be downloaded in the build environment, so the distributed archive uses the original CDN and the built-in limited fallback. Do not skip this step if you need guaranteed full offline matrix, complex, unit and Math.js symbolic operations.
+3. Run `python3 -m http.server 8000` from this directory, then open `http://localhost:8000/` in Safari or another browser. Do not open index.html using file://; workers, modules and service workers require HTTP(S).
+4. Upload the complete directory contents (not the containing directory) to your existing GitHub Pages publishing folder. Commit the renamed/moved files, including deletions of their obsolete root copies; keep the existing repository `.git` directory and remote. Keep the deployed URL unchanged to preserve local storage. Do not delete `src`, `styles`, `icons`, or `vendor`. The `tests`, `tools`, and docs are included for development and may remain in the repository; they are not part of the cached runtime.
+5. On iPhone, open the HTTPS GitHub Pages address in Safari; use Share → Add to Home Screen. Open the Home Screen app online once. In Settings → Offline Engine & Cache, check the cache and current math engine. Close all Cow-culator tabs and Home Screen instances if an update is waiting, then reopen. If an old or broken install persists, open `repair.html`, run Repair Cache & Reopen, and reload. Do not clear Safari site data unless you have exported a backup; clearing site data can erase saved calculations.
+6. Test in airplane mode: force-close and reopen, perform an integral and ODE solve, graph a saved function, and (if vendored) test matrices, complex numbers and units. Actual iPhone/Safari testing remains required.
 
-The old feature set remains installed, including graph pinch zoom, saved function slots, historical calculations, matrix workspaces and the existing computation engines. Existing localStorage identifiers are unchanged.
+## What is new
 
-## Version and cache
+- **Calculator / Graph / Calculus / ODE:** existing interface and shared function slots retained. Numerical integration uses a smaller irregular initial partition and independent off-grid probes. Numerical differentiation checks one-sided slopes. Both numerical derivative buttons, both integral buttons, and both ODE solve buttons use cancellable workers with a 30-second timeout. The symbolic worker also has cancellation (45-second timeout). These checks reduce known false convergence, but finite sampling cannot prove correctness for arbitrary expressions.
+- **Engineering → Saved variables:** enter e.g. `v_R`, expression `1000`, then save. Use the variable from its Use button to insert it into the calculator, or use the Symbols layer of the function editor. Scalar variables are persisted and included in numerical worker snapshots. Symbolic CAS does not automatically substitute these names; use the CAS override or explicit expressions.
+- **Engineering → Engineering worksheets:** edit the sequential `v_name = expression` lines, calculate, save under a name, reload or export as CSV. RC circuit, voltage divider, projectile, solid-disk rotational dynamics and conduction templates included. The unit-aware RC template needs full Math.js; other templates use consistent SI inputs, and the projectile template requires RAD mode. Worksheets do not change the global named-variable store.
+- **Engineering:** vector dot/cross products, phasor arithmetic (degrees in polar inputs), polynomial transfer-function Bode plots (frequency in Hz, s in rad/s), and independent-input first-order uncertainty propagation.
+- **Math tools:** local Newton solver for up to six nonlinear residual expressions with initial guesses (not a global or symbolic solver).
+- **Calculus → Symbolic mathematics:** optional expression/variable override, Laplace transform t→s, inverse Laplace s→t, partial fractions. SymPy is still an online-on-demand Pyodide dependency; it uses RAD and a restricted explicit-multiplication expression parser. Unilateral Laplace convergence conditions are not displayed; validate the region of convergence yourself. CAS may leave an operation unevaluated. Symbolic tests run native Python/SymPy, not the browser's Pyodide runtime.
+- **Table / ODE:** export current 15 table rows (including polar and parametric columns) or stored ODE points as CSV. ODE CSV is not a guaranteed complete record of every internal integration step.
+- **Settings:** JSON backup/restore, cache diagnostics and update checks. Restore merges known calculator keys after confirmation; a backup is not cloud synchronization. The existing original storage remains local to the browser and URL.
 
-The app footer displays **The Cow-culator · v1.35**. The service worker cache revision is **1350**. The patch updates the HTML and referenced source files together so the old revision is replaced atomically after a complete GitHub deployment.
+## File structure
 
-## Testing
-
-Run locally:
-
-```bash
-node tests/math_regression.js . > /tmp/cow-math.json
-python tests/symbolic_regression.py
-python tests/check_release.py
-python tests/browser_smoke.py --inline
-python tests/review_browser.py --inline
+```
+Cow-culator-2.0/
+├── index.html                 # main UI entrypoint
+├── manifest.webmanifest       # install metadata
+├── sw.js                      # release-scoped service worker
+├── asset-manifest.json        # generated precache asset list
+├── repair.html                # recovery page
+├── src/
+│   ├── math/                  # numerical core, evaluator, fallback, engineering module
+│   ├── ui/                    # calculator and workspace controllers; new native ES modules
+│   ├── workers/               # numerical worker, SymPy worker, restricted Python CAS
+│   └── storage/               # backup/restore module
+├── styles/                    # extracted CSS and engineering styles
+├── icons/                     # Home Screen / PWA icons
+├── vendor/                    # dependency configuration; local Math.js installed here
+├── tools/                     # vendor installer and asset-manifest generator
+├── tests/                     # executable regression tests and original run logs
+├── CHANGELOG.md
+├── TEST-REPORT.md
+└── RELEASE-MANIFEST.json
 ```
 
-In a normal developer environment, serve the directory with `python -m http.server 8765`, then run `python tests/review_browser.py --url http://127.0.0.1:8765/`. GitHub Actions automatically runs the HTTP browser tests and uploads screenshots on pushes to `main` and `master`.
+### Maintaining the project
 
-## Caveats
+The original UI has shared classic-script bindings and deliberately ordered adapters. They are now grouped by responsibility, and redundant legacy numeric solvers were removed. The new engineering and storage features use native ES modules with explicit imports. The remaining legacy UI has **not** been completely rewritten as ES modules; do not arbitrarily reorder its scripts. The old global interfaces are retained to limit regressions.
 
-The bundled Chromium inline-source test runs the actual local JS and CSS but not real service-worker registration, Safari/iOS rendering, or the externally loaded Math.js/SymPy bundles. The external mathematics library is still needed for certain matrix and symbolic operations. See `TEST-REPORT.md` and `APP-REVIEW.md` for the tested scope, open issues and revised roadmap.
+When changing a production file, increment the cache revision in the HTML, worker client URLs, service worker and module imports, then run `python3 tools/generate-assets.py`. Deploy atomically. The cache uses the exact versioned URLs and normal service-worker activation after old tabs close. Keep previous cached files until the next release; this is not an immutable server-side versioned directory scheme. The local installer handles its own revision bump.
 
-**Manual iPhone checks after deploy:** install/update, test pinch zoom, fractions and exponents, Matrix operation disclosure, Engineering swap, scrolling in Calculus and Settings, navigation persistence and changing online/offline connection states.
+### Tests
+
+Run these commands from the root (Node 18+ and Python 3 recommended):
+
+```sh
+node tests/math.cjs
+node tests/engineering.mjs
+node tests/worker.cjs
+node tests/cache.cjs
+python3 tests/static.py
+python3 -m pip install sympy
+python3 tests/symbolic.py
+```
+
+Optional browser smoke tests: `python3 -m pip install playwright` and install Chromium, set `CHROMIUM` to the browser executable, then run `python3 tests/browser.py`. The included test deliberately forces the fallback path by blocking the CDN; after vendoring, it exercises the bundled engine instead. It starts a temporary local server, tests startup, workers, cancellation and offline reload. Run on a browser without administrator navigation restrictions. The test could not complete in the build environment. The results are accurately recorded in `TEST-REPORT.md`; read it before using the calculator as your sole source for engineering calculations.

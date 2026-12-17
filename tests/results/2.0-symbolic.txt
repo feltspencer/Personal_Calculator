@@ -1,0 +1,9 @@
+PASS differentiate
+PASS indefinite integral
+PASS definite integral
+PASS Laplace transform
+PASS inverse Laplace transform
+PASS partial fraction decomposition
+PASS two-sided limit disagreement
+PASS unsafe expression rejected
+8 tests passed (native Python/SymPy, not Pyodide browser runtime)

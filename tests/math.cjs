@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const fs=require('fs');const path=require('path');const root=path.resolve(__dirname,'..');const load=(name,dir)=>require(path.join(root,fs.existsSync(path.join(root,'src',dir,name))?'src/'+dir:'',name));const C=load('engine.js','math'),K=load('core.js','math'),F=load('foundation.js','math');let n=0;function test(name,fn){fn();n++;console.log('PASS '+name)}const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<t,`${a} vs ${b}`);
+test('polynomial integral',()=>{const r=C.integrate(x=>x*x,0,1);near(r.value,1/3);assert.ok(r.evaluations<500)});
+test('reverse integral',()=>near(C.integrate(x=>x*x,1,0).value,-1/3));
+test('oscillation does not report 1',()=>{try{near(C.integrate(x=>Math.cos(131072*Math.PI*x),0,1).value,0,1e-5)}catch(e){if(e.code!=='NO_CONVERGENCE'&&e.code!=='RESOLUTION')throw e}});
+test('endpoint singularity',()=>near(C.integrate(x=>1/Math.sqrt(1-x),0,1).value,2,1e-5));
+test('smooth integral',()=>near(C.integrate(Math.sin,0,Math.PI).value,2));
+test('cusp rejected',()=>assert.throws(()=>K.derivative(Math.abs,0)));
+test('smooth derivative',()=>near(K.derivative(x=>x*x,2),4));
+test('ODE exponential',()=>near(C.odeRK45((t,y)=>[y[0]],0,[1],1).points.at(-1).y[0],Math.E,1e-5));
+test('ODE event',()=>near(C.odeRK45(()=>[1],0,[0],2,{event:(t,y)=>y[0]-1}).event.t,1));
+test('exact rational',()=>assert.equal(C.rational('1/3+1/6').exact,'1/2'));
+test('linear solve',()=>assert.deepEqual(C.solveLinear([[2,0],[0,3]],[4,9]).x,[2,3]));
+test('unit conversion',()=>near(C.unitCalculation('100 cm to m').value,1));
+test('recursive functions rejected',()=>assert.throws(()=>F.checkFunctions([{expr:'f(x)'}])));
+console.log(`${n} tests passed`);

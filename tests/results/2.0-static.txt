@@ -1,0 +1,6 @@
+PASS unique HTML IDs
+PASS HTML scripts/styles/icons exist and are precached
+PASS cache manifest files and revisions
+PASS native ES module imports and cache keys
+PASS JavaScript syntax checks
+5 static tests passed

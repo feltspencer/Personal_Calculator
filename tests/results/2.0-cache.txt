@@ -1,0 +1,7 @@
+PASS install caches every required release asset
+PASS activation preserves unrelated caches
+PASS offline navigation served from cache
+PASS all precached assets available with network off
+PASS cache-first versioned asset even when online
+PASS incomplete release install rejected without a partial cache
+6 service-worker simulation tests passed

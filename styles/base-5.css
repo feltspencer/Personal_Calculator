@@ -1,0 +1,6 @@
+
+/* v1.5: show solution trajectory without opening extra settings. */
+#odeOutput{flex:0 0 auto;max-height:136px;min-height:68px;overflow:auto}
+#odePlot{display:block;flex:1 1 auto;min-height:100px;width:100%!important;height:auto!important;max-height:255px;border:4px solid #111a21;border-radius:7px;object-fit:fill}
+#ode .tool-details{flex:0 0 auto}
+@media(max-height:700px){#odeOutput{max-height:105px}#odePlot{min-height:85px}}

@@ -1,74 +1,32 @@
-/* The Cow-culator 1.35: versioned files prevent old/new script mixtures.
-   The local application is cached; the Math.js CDN remains optional; SymPy/Pyodide
-   requires connectivity for first use. All cache replacements preserve localStorage. */
+/* Cow-culator: release-scoped, cache-first app shell. Updates wait for old clients to close. */
 'use strict';
-const CACHE = 'calclab-v1350';
-const REV = '?v=1350';
-const SCRIPT_FILES = [
-  'offline-core.js','editor.js','graph.js','advanced.js','core.js',
-  'enhancements.js','workspace.js','foundation.js','foundation-bridge.js',
-  'mathview.js','interaction.js','parameters.js','graph-interactions.js',
-  'engine.js','engine-integration.js','experience.js','refinement.js'
-];
-const STYLE_FILES = ['workspace.css','interface.css','engine.css'];
-const LOCAL = [
-  './','./index.html','./repair.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./apple-touch-icon.png?v=1350',
-  './symbolic.py','./cas.worker.js','./sw.js',
-  ...SCRIPT_FILES.map(f => './' + f + REV),
-  ...STYLE_FILES.map(f => './' + f + REV),
-  './design-system.css?v=1350','./design-system.js?v=1350',
-  './function-editor.css?v=1350','./function-editor.js?v=1350'
-];
-const MATH = 'https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
-
-self.addEventListener('install', event => event.waitUntil((async () => {
-  // The new service worker won't activate if some required file wasn't uploaded.
-  // This prevents a partially populated offline cache from being advertised as ready.
-  const cache = await caches.open(CACHE);
-  await cache.addAll(LOCAL);
-  await self.skipWaiting();
+const REV='2001', PREFIX='cow-'+encodeURIComponent(self.registration.scope)+'-', CACHE=PREFIX+REV;
+const MATH='https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js';
+const absolute=u=>new URL(u,self.registration.scope).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const manifest=await fetch(absolute('asset-manifest.json'),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Asset manifest missing');return r.json()});
+ if(manifest.revision!==REV)throw Error('Mixed deployment revision');
+ const cache=await caches.open(CACHE);
+ try{await cache.addAll(manifest.assets.map(u=>new Request(absolute(u),{cache:'reload'})))}catch(e){await caches.delete(CACHE);throw e}
+ // Best-effort CDN cache; local vendor is mandatory when configured in manifest.
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);try{const r=await fetch(MATH,{mode:'cors',cache:'no-store',signal:controller.signal});if(r.ok)await cache.put(MATH,r)}catch{}finally{clearTimeout(timer)}
 })()));
-
-self.addEventListener('activate', event => event.waitUntil((async () => {
-  const keys = await caches.keys();
-  await Promise.all(keys.filter(k => k.startsWith('calclab-') && k !== CACHE)
-    .map(k => caches.delete(k)));
-  await self.clients.claim();
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ // Old tabs have closed before normal activation. Keep previous scope caches for recovery.
+ const keys=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE).sort().reverse();
+ await Promise.all(keys.slice(1).map(k=>caches.delete(k)));await self.clients.claim();
 })()));
-
-async function storeIfValid(request, response) {
-  if (response && response.ok) {
-    const copy = response.clone();
-    try { await (await caches.open(CACHE)).put(request, copy); } catch (_) {}
-  }
-  return response;
-}
-async function onlineFirst(request, isNavigation) {
-  try { return await storeIfValid(request, await fetch(request)); }
-  catch (_) {
-    const cache = await caches.open(CACHE);
-    return await cache.match(request) || (isNavigation ? await cache.match('./index.html') : undefined)
-      || Response.error();
-  }
-}
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  if (request.url === MATH) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const old = await cache.match(request);
-      if (old) return old;
-      const response = await fetch(request);
-      if (response && (response.ok || response.type === 'opaque')) {
-        cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
-    })());
-    return;
-  }
-  if (new URL(request.url).origin !== self.location.origin) return;
-  // On a connection, prefer the files from the active GitHub Pages deployment;
-  // offline, use the exact versioned files cached during installation.
-  event.respondWith(onlineFirst(request, request.mode === 'navigate'));
+self.addEventListener('fetch',e=>{
+ const r=e.request;if(r.method!=='GET')return;
+ const url=new URL(r.url);if(r.url!==MATH&&!r.url.startsWith(self.registration.scope))return;
+ e.respondWith((async()=>{
+ const cache=await caches.open(CACHE);
+ if(r.mode==='navigate'&&url.pathname===new URL('index.html',self.registration.scope).pathname)return await cache.match(absolute('index.html'))||fetch(r);
+ if(r.mode==='navigate'&&url.pathname===new URL(self.registration.scope).pathname)return await cache.match(absolute('index.html'))||fetch(r);
+ if(r.mode==='navigate'&&url.pathname===new URL('repair.html',self.registration.scope).pathname)return await cache.match(absolute('repair.html'))||fetch(r);
+ const hit=await cache.match(r);if(hit)return hit;
+ // Older versioned requests use only their exact cached responses when available.
+ if(url.searchParams.has('v')){for(const key of (await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE)){const old=await (await caches.open(key)).match(r);if(old)return old}}
+ const response=await fetch(r);if(r.url===MATH&&response.ok)try{await cache.put(r,response.clone())}catch{}return response;
+ })());
 });

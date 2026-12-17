@@ -1,0 +1,18 @@
+PASS cross product and dot product
+PASS zero vector has undefined angle
+PASS phasor rectangular multiplication
+PASS phasor division and polar angle
+PASS zero phasor division rejected
+PASS RC Bode cutoff
+PASS Bode rejects invalid denominator
+PASS nonlinear Newton solve
+PASS nonlinear no real root rejected
+PASS independent uncertainty propagation
+PASS worksheet sequential formula evaluation and persistent variables
+PASS duplicate worksheet names rejected
+PASS worksheet forbidden identifier rejected
+PASS invalid number list rejected
+PASS CSV escapes delimiters and neutralizes formula cells
+PASS backup round trip preserves unrelated storage
+PASS malformed backup is rejected without writes
+17 tests passed

@@ -1,43 +1,45 @@
-# The Cow-culator v1.35 — Release verification
+# Cow-culator 2.0 — validation report
 
-**Status:** development release, automated checks green, native iPhone Safari verification still pending.
+## Recorded execution
 
-## Cumulative stage checks
+| Milestone | Tests run in sequence | Result |
+|---|---|---|
+| 1.23 | Node core suite | 13 passed |
+| 1.24 | Node core suite | 13 passed |
+| 1.25 | Node core suite; Chromium mobile viewport attempt | 13 passed; browser blocked |
+| 1.30 | Node core suite; JS syntax checks | 13 passed; syntax checks passed |
+| 2.0 | Core, engineering/backup, worker VM, native SymPy, service-worker simulation, static checks | 57 passing cases/check groups (13+17+8+8+6+5) |
 
-| Stage | Changes exercised | Test evidence | Result |
-|---|---|---|---|
-| v1.30 | Searchable Functions, stable keypad, clearer variable errors | Functions search and fixed-key count | Passed |
-| v1.31 | MathML preview in Calculator and Calculus; function formatting reuse | Fraction display and Calculus preview; existing 9-step smoke | Passed, but full 2D rich editing not implemented |
-| v1.32 | Graph canvas priority and analysis disclosure, Table input refresh | Offline `sin`/`exp` graph evaluations, controls, Table change | Passed for exercised scenarios |
-| v1.33 | Matrix and Calculus task grouping, Statistics confirmation | Collapsed Matrix, opened operation controls, integral bound visibility, cancelled Sort | Passed |
-| v1.34 | Engineering picker, one-at-a-time panels, Settings organization | 1 psi → 6894.757293168 Pa, 158 directed unit-category round trips, disclosure state | Passed |
-| v1.35 | Scroll/touch/accessibility/offline tests and CI | 40 workspace-size combinations, no horizontal page overflow, all overflowing tool workspaces scrollable | Passed in Chromium |
+Actual stdout/stderr is in `tests/results/`. These are targeted regression checks, not the original 1.22 release's reported assertion suite. Reproducible historical snapshots are not included; the archive contains the final code and stage logs. The 1.24–1.30 runs were core regressions, not independent end-to-end tests of all stage-specific features. The final simulations validate the actual scripts using mock browser primitives.
 
-## Mathematical test suites
+## Important validated cases
 
-- **201 / 201** original JavaScript numerical/exact/unit/ODE/derivative/limit assertions passed, running `node tests/math_regression.js .` against this package.
-- **6 / 6** local symbolic SymPy calculations passed.
-- **158 / 158** directed unit conversions round-tripped with numerical tolerances across the new picker categories. These are internal consistency checks, not independent calibration of every conversion constant.
-- An additional *offline startup regression* verifies that the existence of the DOM element `id="math"` does not prevent the fallback `window.math` engine from initializing. Both `sin(1)` and `exp(1)` then return finite graph values.
+- Polynomial and smooth integration, reversed bounds, an integrable endpoint singularity, and the specific high-frequency cosine aliasing regression. That oscillatory case must either return a result close to zero or report nonconvergence; it must not report 1. A finite sampling algorithm cannot rule out all adversarial aliasing.
+- Undefined first derivative of abs(x) at x=0 rejected; smooth first derivative checked. One-sided slopes do not prove higher-order differentiability.
+- RK45 exponential and event cases, plus worker two-state system and degree/named-variable snapshots.
+- Exact fractions, linear solver, dimensional conversion, recursive function error.
+- Engineering tools including RC cutoff response, vector/phasor, nonlinear Newton convergence and failure, uncertainty, worksheet dependency evaluation, CSV escaping, backup validation and round trip.
+- Actual worker source and dependency imports executed in Node VM; not actual Worker browser transport or timing.
+- Native SymPy 1.14.0 CAS expression parser and eight operations/errors, not Pyodide initialization or network downloads.
+- Actual service worker source exercised against mock fetch/cache: complete install, activation isolation, offline navigation, exact asset reads, cache-first behavior and rejection of incomplete release.
+- Static script/style/icon paths, unique HTML IDs, versioned ES imports, asset manifest entries, JS syntax.
 
-## Browser test suites
+## Blocked or not tested
 
-- Baseline browser smoke: **9 / 9** (MathML, Functions panel, editing icons, units and expression transfer).
-- Expanded, screen-specific browser review: **16 / 16** (each stage above plus mobile viewport checks).
-- Workspaces examined in geometry tests: Calculator, Graph, Matrix, Calculus, ODE, Statistics, Engineering, Table, Functions, Settings on **375×667, 390×844, 430×932, and 844×390** viewports (**40** combinations).
-- All 12 workspace IDs were inventoried in the post-release application audit and interface metrics.
-- Screenshots: `browser-test-artifacts/*.png`.
-- No JavaScript page initialization exceptions in the embedded-source runs.
+- Chromium browser attempt could not navigate to localhost: `net::ERR_BLOCKED_BY_ADMINISTRATOR` (see `tests/results/1.25-browser.txt`). No Safari/iPhone, Home Screen, touch/graph, full browser integration, actual offline cache or performance tests were completed. Run `tests/browser.py` on your machine and use the checklist below.
+- External Math.js distribution was not available: npm returned `EAI_AGAIN` and direct retrieval was unavailable. The original pinned CDN remains configured; `tools/install-mathjs.py` is provided but its network path was not successfully executed here. All full-Math.js-dependent features, including unit-aware worksheets, advanced matrices and the Math.js branch of numerical workers, are unverified in this build. Local fallback does not claim these capabilities.
+- Pyodide download and full browser CAS integration not tested. Symbolic operations are not guaranteed offline.
+- The retained legacy UI is not completely converted to ES modules, and no complete baseline browser comparison was possible. Nonlinear/uncertainty tools are bounded but synchronous; actual phone responsiveness needs checking.
+- Numerical reliability is improved for tested cases, not certified for arbitrary functions; the integrator may reject rapidly oscillating or difficult integrals, the Newton solver is local, and RK45 is intended for nonstiff systems.
 
-## Source and deployment checks
+## Physical-device acceptance checklist
 
-- All JavaScript syntax checked with Node; inline script syntax, referenced local assets and duplicate HTML IDs validated.
-- App footer, release manifest and versioned assets are **1.35** and **1350** respectively; the new `refinement.js` is precached.
-- GitHub Actions `.github/workflows/browser-smoke.yml` runs source, math, symbolic and served-URL Playwright tests on `main` / `master` pushes.
-- The patch is a direct upgrade from v1.29, retaining saved-data identifiers and existing mathematical engine APIs.
-
-## Limitations and follow-up
-
-The current container's Chromium cannot navigate to its local HTTP server (`net::ERR_BLOCKED_BY_ADMINISTRATOR`); embedded-source browser tests work and execute the actual local scripts and CSS. Real HTTP loading, CDN download, service-worker lifecycle, cache replacement, iOS Safari gestures, VoiceOver, keyboard overlays, and physical-device performance were **not** certified here. GitHub Actions is configured for the served-URL test, but CI execution after your push must still be confirmed.
-
-The unified structural math editor, complete offline advanced-math parity, and guided engineering workflow remain future roadmap items; the v1.35 work is a genuine but incremental UX and reliability improvement.
+- [ ] Back up old state; upgrade at same GitHub Pages path and verify history/functions/matrices remain.
+- [ ] Install pinned Math.js locally before deployment; verify `ADVANCED ENGINE` status and 100% cache diagnostic.
+- [ ] Open in Safari, install to Home Screen, reopen in airplane mode; basic, matrix, complex, unit, integral and ODE checks.
+- [ ] Compare original calculator keypad, cursor editing, undo/redo, function editing, trace, roots, zoom/pinch and coordinate tables with 1.22.
+- [ ] Test DEG/RAD (polar/parametric geometry explicitly radians); validate numerical and symbolic results with known solutions.
+- [ ] Exercise numerical and symbolic cancellation, reload, and update after closing old sessions.
+- [ ] Test worksheet save/load, named variable insertion, backups, CSV downloads and new tools.
+- [ ] Test portrait/landscape, small iPhone, text fields with keyboard, accessible labels and scroll areas.
+- [ ] Benchmark difficult problems, verify no frozen interface or unexpectedly large battery/memory usage.
